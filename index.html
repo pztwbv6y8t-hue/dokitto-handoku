@@ -266,12 +266,12 @@ canvas{display:block;width:100%;height:clamp(200px,34vh,264px);touch-action:mani
 .title-ohagi{width:92px;height:92px;margin:0 auto}
 .title-name{margin:10px 0 0;font-size:clamp(44px,11vw,72px);font-weight:900;line-height:1.15;letter-spacing:.02em;text-wrap:balance}
 .title-sub{margin:10px 0 0;font-size:15px;font-weight:900;letter-spacing:.34em;color:var(--ink-2)}
-.title-chars{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px;margin:26px auto 4px;max-width:640px}
-.title-chars .t-char{width:64px;flex:none}
+.title-chars{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px;margin:22px auto 4px;max-width:720px}
+.title-chars .t-char{width:50px;flex:none}
 .title-chars .t-char svg{width:100%;height:auto;display:block;overflow:visible;animation:charBob .6s ease-in-out infinite alternate}
 .title-actions{display:grid;gap:12px;max-width:440px;margin:26px auto 0}
 .title-start{min-height:68px;font-size:22px}
-.title-sub-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.title-sub-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .title-link{
   min-height:56px;border-radius:16px;padding:10px 6px;
   background:var(--panel);color:var(--ink);border:1px solid var(--line);
@@ -398,7 +398,7 @@ canvas{display:block;width:100%;height:clamp(200px,34vh,264px);touch-action:mani
   .fb-points{gap:8px;padding:12px 14px}
   .point-cell .pv{font-size:19px}
   .dex-grid{grid-template-columns:repeat(2,1fr)}
-  .title-chars .t-char{width:56px}
+  .title-chars .t-char{width:44px}
   .title-ohagi{width:78px;height:78px}
   .mode-card{padding:16px;gap:12px}
   .mode-card .m-title{font-size:19px}
@@ -409,6 +409,83 @@ canvas{display:block;width:100%;height:clamp(200px,34vh,264px);touch-action:mani
   .drill-grid{grid-template-columns:1fr 1fr}
   .home-stats{gap:8px}
   .home-stats .point-cell .pv{font-size:16px}
+}
+
+
+/* 範囲選択 */
+.range-box{max-width:560px;margin:20px auto 0;text-align:left}
+.range-box.wide{max-width:none;margin:0 0 18px}
+.range-label{font-size:13px;font-weight:900;color:var(--ink-2);letter-spacing:.08em;margin-bottom:8px}
+.range-chips{display:flex;flex-wrap:wrap;gap:8px}
+.range-chip{
+  min-height:44px;padding:8px 15px;border-radius:999px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  font-size:15px;font-weight:900;box-shadow:var(--shadow);white-space:nowrap;
+}
+.range-chip small{margin-left:6px;font-size:11px;font-weight:700;color:var(--ink-2)}
+.range-chip.on{background:var(--red-solid);border-color:transparent;color:#fff}
+.range-chip.on small{color:rgba(255,255,255,.82)}
+.dex-filter{margin-bottom:4px}
+.dd-src{font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.8;text-wrap:balance}
+.dd-src a{color:var(--red);text-underline-offset:3px;word-break:break-all}
+.dd-src .url{display:block;font-size:11px;word-break:break-all}
+.stage-card:disabled{opacity:.42;cursor:default}
+.stage-card:disabled:active{transform:none}
+
+/* 解説ページ */
+.guide-scale{
+  display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;padding:13px 16px;
+  border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);
+  font-size:14px;font-weight:900;
+}
+.guide-scale span{white-space:nowrap}
+.guide-scale b{color:var(--red)}
+.guide-order{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:14px}
+.guide-order .o-chip{
+  padding:5px 12px;border-radius:999px;background:var(--panel-2);
+  border:1px solid var(--line);font-size:13px;font-weight:900;white-space:nowrap;
+}
+.guide-order .o-arrow{color:var(--ink-2);font-weight:900}
+.guide-list{display:grid;gap:14px;margin-top:16px}
+.guide-card{
+  padding:18px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.guide-head{display:flex;align-items:center;gap:12px}
+.guide-no{
+  flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:var(--red-solid);color:#fff;font-size:19px;font-weight:900;
+}
+.guide-head h3{margin:0;font-size:23px;font-weight:900;line-height:1.3}
+.guide-role{margin-left:auto;font-size:13px;font-weight:900;color:var(--ink-2);white-space:nowrap}
+.guide-strip{margin-top:13px;padding:8px;border-radius:16px;background:var(--panel-2);border:1px solid var(--line)}
+.guide-strip canvas{height:148px}
+.guide-sec{margin-top:15px}
+.guide-measure{
+  margin-top:15px;padding:13px 15px;border-radius:14px;background:var(--panel-2);
+}
+.guide-measure .fb-head{margin-bottom:5px}
+.guide-measure .m-line{font-size:17px;font-weight:900;line-height:1.55;text-wrap:balance}
+.guide-measure .m-line b{color:var(--red)}
+.finding-chips{display:flex;flex-wrap:wrap;gap:8px}
+.f-chip{
+  padding:5px 13px;border-radius:999px;background:rgba(255,106,85,.14);
+  color:var(--ink);font-size:13px;font-weight:900;white-space:nowrap;
+}
+.guide-source{
+  margin-top:18px;padding:16px 18px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+  font-size:14px;font-weight:700;line-height:1.85;color:var(--ink-2);text-wrap:balance;
+}
+.guide-source .fb-head{margin-bottom:6px}
+.guide-source a{color:var(--red);text-underline-offset:3px;word-break:break-all}
+.guide-source .src{display:block}
+.guide-source .url{display:block;font-size:12px;word-break:break-all}
+@media (max-width:560px){
+  .guide-card{padding:16px}
+  .guide-strip canvas{height:132px}
+  .guide-role{font-size:12px}
+  .guide-measure .m-line{font-size:16px}
 }
 footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;color:var(--ink-2);font-size:13px;font-weight:500;line-height:1.9;text-wrap:balance}
 footer a{color:var(--red);text-underline-offset:3px;word-break:break-all}
@@ -424,12 +501,17 @@ footer .url{display:block;font-size:12px}
     <h1 class="title-name">ドキッと判読</h1>
     <p class="title-sub">止めて　当てて　集める</p>
     <div class="title-chars" id="titleChars" aria-hidden="true"></div>
+    <div class="range-box">
+      <div class="range-label">範囲を選ぶ</div>
+      <div class="range-chips" id="titleRange" role="group" aria-label="出題範囲"></div>
+    </div>
     <div class="title-actions">
       <button class="btn btn-stop title-start" id="modeNormal" type="button">はじめる</button>
       <div class="title-sub-actions">
-        <button class="title-link" id="modeDex" type="button">図鑑<small id="homeDexCount">0 / 9</small></button>
-        <button class="title-link" id="modeTrain" type="button">特訓</button>
-        <button class="title-link" id="modeRecord" type="button">記録</button>
+        <button class="title-link" id="modeGuide" type="button">解説<small>判読の順番</small></button>
+        <button class="title-link" id="modeDex" type="button">図鑑<small id="homeDexCount">0 / 19</small></button>
+        <button class="title-link" id="modeTrain" type="button">特訓<small>段階練習</small></button>
+        <button class="title-link" id="modeRecord" type="button">記録<small>正解率</small></button>
       </div>
     </div>
   </section>
@@ -437,7 +519,7 @@ footer .url{display:block;font-size:12px}
   <section class="view" id="viewGame" aria-label="判読" hidden>
   <div class="game-top">
     <button class="back-btn" id="gameHomeBtn" type="button">← タイトル</button>
-    <span class="page-tag">判読</span>
+    <span class="page-tag" id="gameRangeTag">判読</span>
   </div>
   <div class="hud" aria-label="スコア表示">
     <div>
@@ -453,7 +535,7 @@ footer .url{display:block;font-size:12px}
   <div class="ohagi-bar">
     <div class="ohagi" id="ohagi" role="img" aria-label="おはぎマン"></div>
     <div class="bubble"><p class="status" id="status" aria-live="polite"></p></div>
-    <div class="dex-count">図鑑<b id="dexCount">0 / 9</b></div>
+    <div class="dex-count">図鑑<b id="dexCount">0 / 19</b></div>
   </div>
 
   <div class="strip-card" id="stripCard">
@@ -511,7 +593,7 @@ footer .url{display:block;font-size:12px}
     <div class="result-grid">
       <div class="cell"><div class="k">正解</div><div class="v" id="finalCorrect">0 / 10</div></div>
       <div class="cell"><div class="k">最大コンボ</div><div class="v" id="finalCombo">0</div></div>
-      <div class="cell"><div class="k">図鑑</div><div class="v" id="finalDex">0 / 9</div></div>
+      <div class="cell"><div class="k">図鑑</div><div class="v" id="finalDex">0 / 19</div></div>
     </div>
     <div class="review" id="reviewBox">
       <h3>見直す所見</h3>
@@ -529,12 +611,48 @@ footer .url{display:block;font-size:12px}
     </div>
   </section>
 
+  <section class="view" id="viewGuide" aria-label="解説 判読の順番" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="guideHomeBtn" type="button">← タイトル</button>
+      <h2>解説</h2>
+      <div class="spacer"></div>
+      <span class="page-tag">判読の順番</span>
+    </div>
+    <p class="lead"><span class="ph">毎回同じ順番で見る</span><span class="ph">見落としを減らすための順番</span></p>
+    <div class="guide-scale" aria-label="記録条件">
+      <span>紙送り <b>25mm/秒</b></span>
+      <span>1マス <b>0.04秒</b></span>
+      <span>感度 <b>10mm/mV</b></span>
+    </div>
+    <div class="guide-order" aria-hidden="true">
+      <span class="o-chip">1 リズム</span><span class="o-arrow">›</span>
+      <span class="o-chip">2 心拍数</span><span class="o-arrow">›</span>
+      <span class="o-chip">3 P波</span><span class="o-arrow">›</span>
+      <span class="o-chip">4 PQ時間</span><span class="o-arrow">›</span>
+      <span class="o-chip">5 QRS</span><span class="o-arrow">›</span>
+      <span class="o-chip">6 STとT波</span>
+    </div>
+    <div class="guide-list" id="guideList"></div>
+    <div class="guide-source">
+      <div class="fb-head">出典</div>
+      <span class="src"><span class="ph">判読の順番は</span><span class="ph">心電図マイスターチャンネルの</span><span class="ph">系統的な読み方をもとにした</span></span>
+      <span class="src"><a href="https://www.youtube.com/@ecg_meister" target="_blank" rel="noopener">心電図マイスターチャンネル</a><span class="url">https://www.youtube.com/@ecg_meister</span></span>
+      <span class="src"><a href="https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/心血管系に関する検査および手技/心電図検査" target="_blank" rel="noopener">MSDマニュアル 心電図検査</a><span class="url">https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/心血管系に関する検査および手技/心電図検査</span></span>
+      <span class="src"><a href="https://media.nurse-senka.com/articles/categories/cardiovascular-department/000000845/" target="_blank" rel="noopener">ナース専科 心電図の基礎知識と基準値</a><span class="url">https://media.nurse-senka.com/articles/categories/cardiovascular-department/000000845/</span></span>
+      <span class="src"><span class="ph">波形は学習用の模式図</span>　<span class="ph">診療判断には使わない</span></span>
+    </div>
+  </section>
+
   <section class="view" id="viewDex" aria-label="所見キャラ図鑑" hidden>
     <div class="page-head">
       <button class="back-btn" id="dexHomeBtn" type="button">← タイトル</button>
       <h2>図鑑</h2>
       <div class="spacer"></div>
       <span class="page-tag">図鑑</span>
+    </div>
+    <div class="range-box wide dex-filter">
+      <div class="range-label">範囲で絞る</div>
+      <div class="range-chips" id="dexRange" role="group" aria-label="図鑑の範囲"></div>
     </div>
     <div class="dex-grid" id="dexGrid"></div>
   </section>
@@ -556,6 +674,10 @@ footer .url{display:block;font-size:12px}
       <span class="page-tag">特訓</span>
     </div>
 
+    <div class="range-box wide">
+      <div class="range-label">範囲を選ぶ</div>
+      <div class="range-chips" id="trainRange" role="group" aria-label="特訓の範囲"></div>
+    </div>
     <div class="train-sec">
       <h3>段階練習</h3>
       <p class="lead"><span class="ph">近い所見をまとめて</span><span class="ph">6ラウンド練習する</span></p>
@@ -590,7 +712,7 @@ footer .url{display:block;font-size:12px}
     <div class="home-stats">
       <div class="point-cell"><div class="pk">正解率</div><div class="pv" id="homeRate">まだ記録なし</div></div>
       <div class="point-cell"><div class="pk">答えた拍</div><div class="pv" id="homeTries">0回</div></div>
-      <div class="point-cell"><div class="pk">図鑑</div><div class="pv" id="recordDex">0 / 9</div></div>
+      <div class="point-cell"><div class="pk">図鑑</div><div class="pv" id="recordDex">0 / 19</div></div>
     </div>
     <div class="train-sec">
       <h3>所見ごとの正解率</h3>
@@ -674,11 +796,27 @@ var QRS_WIDE   = [[0,0],[0.03,3.5],[0.07,11],[0.11,5.5],[0.16,0]];
    wenck  : PQが延びる拍 qrs=null は脱落したP波
    tachy  : P波あり PQ0.16 QRS幅0.08 QT短め
    brady  : normalと同じ形 */
+/* 脚ブロック 左脚ブロック様 幅0.16秒=4マス 頂上が平たい山 */
+var QRS_BBB = [[0,0],[0.03,6],[0.06,10],[0.09,8.5],[0.12,10],[0.16,0]];
+/* WPW デルタ波 立ち上がりがなだらか 幅0.14秒=3.5マス */
+var QRS_WPW = [[0,0],[0.05,3],[0.09,10],[0.12,2],[0.14,0]];
+function vfVoltage(t){
+  /* 心室細動 QRSが判別できない不規則な震え 毎回同じ形 */
+  var env = 2.6 + 1.6 * Math.sin(2*Math.PI*0.9*t + 1);
+  return env * (0.75*Math.sin(2*Math.PI*4.6*t)
+              + 0.45*Math.sin(2*Math.PI*7.1*t + 1.7)
+              + 0.30*Math.sin(2*Math.PI*3.1*t + 4.2));
+}
 function beatVoltage(beat, t){
   var v = 0;
+  if(beat.kind === "fwave"){
+    /* 心房粗動のF波 周期0.20秒=5マス 300/分 のこぎり状 */
+    return smoothline(t - beat.qrs, [[0,1.6],[0.15,-1.8],[0.20,1.6]]);
+  }
   if(beat.p !== null && beat.p !== undefined){
     var px = t - beat.p;
     if(beat.kind === "pac") v += Math.pow(Math.max(0,halfSine(px,0.08,1,1)),1.4) * 2.2;
+    else if(beat.kind === "hyperk") v += halfSine(px, 0.10, 0.7, 1); /* 平たいP波 */
     else v += halfSine(px, 0.10, 1.5, 1);           /* P波 幅2.5マス 高さ1.5mm */
   }
   if(beat.qrs === null || beat.qrs === undefined) return v;
@@ -686,9 +824,19 @@ function beatVoltage(beat, t){
   if(beat.kind === "pvc" || beat.kind === "vt"){
     v += smoothline(x, QRS_WIDE);
     v += halfSine(x - 0.20, 0.20, -4, 0.9);         /* QRSと逆向きのT波 */
+  }else if(beat.kind === "bbb"){
+    v += smoothline(x, QRS_BBB);
+    v += halfSine(x - 0.20, 0.20, -3, 0.9);         /* QRSと逆向きのT波 */
+  }else if(beat.kind === "wpw"){
+    v += smoothline(x, QRS_WPW);
+    v += halfSine(x - 0.18, 0.20, 2, 0.85);
   }else{
     v += polyline(x, QRS_NARROW);
     if(beat.kind === "tachy") v += halfSine(x - 0.14, 0.16, 3, 0.85);
+    else if(beat.kind === "flutter") v += halfSine(x - 0.16, 0.16, 1.5, 0.85);
+    else if(beat.kind === "svt") v += halfSine(x - 0.12, 0.14, 2.5, 0.85);
+    else if(beat.kind === "longqt") v += halfSine(x - 0.26, 0.22, 3.5, 0.85); /* QT0.48秒=12マス */
+    else if(beat.kind === "hyperk") v += Math.pow(Math.max(0,halfSine(x - 0.16, 0.13, 1, 1)), 1.6) * 8; /* テント状T波 高さ8mm */
     else v += halfSine(x - 0.18, 0.20, 3, 0.85);    /* T波 高さ3mm QT約0.38秒 */
   }
   return v;
@@ -697,6 +845,7 @@ function voltageAt(beats, t){
   var v = 0;
   for(var i=0;i<beats.length;i++){
     var b = beats[i];
+    if(b.kind === "vf"){ if(t >= b.qrs) v += vfVoltage(t - b.qrs); continue; }
     var start = (b.p !== null && b.p !== undefined) ? b.p : b.qrs;
     if(start === null || start === undefined) continue;
     if(t < start - 0.05 || t > (b.qrs || start) + 0.75) continue;
@@ -717,7 +866,7 @@ var FINDINGS = {
   pvc: {
     name:"心室期外収縮",
     en:"Premature Ventricular Contraction (PVC)", abbr:"PVC",
-    choices:["心室期外収縮","心房期外収縮","正常洞調律"],
+    cat:"extra", choices:["心室期外収縮","心房期外収縮","脚ブロック"],
     why:["先行するP波がない","<b>QRS幅は4マス</b>","拍が早く出ている","T波はQRSと逆向き"],
     build:function(){
       var beats=[N(0.9),N(1.7),N(2.5),
@@ -730,7 +879,7 @@ var FINDINGS = {
   pac: {
     name:"心房期外収縮",
     en:"Premature Atrial Contraction (PAC)", abbr:"PAC",
-    choices:["心房期外収縮","心室期外収縮","洞性不整脈"],
+    cat:"extra", choices:["心房期外収縮","心室期外収縮","洞不整脈"],
     why:["P波が早く出ている","<b>QRS幅は狭い</b>","休止は代償性にならない"],
     build:function(){
       var beats=[N(0.9),N(1.7),N(2.5),
@@ -743,7 +892,7 @@ var FINDINGS = {
   normal: {
     name:"正常洞調律",
     en:"Normal Sinus Rhythm (NSR)", abbr:"NSR",
-    choices:["正常洞調律","洞性頻脈","1度房室ブロック"],
+    cat:"all", choices:["正常洞調律","洞性頻脈","1度房室ブロック"],
     why:["<b>PQ時間は4マス</b>","RR間隔は20マス","間隔が規則正しい"],
     build:function(){
       var beats=[]; for(var i=0;i<10;i++) beats.push(N(0.9+i*0.8));
@@ -754,7 +903,7 @@ var FINDINGS = {
   tachy: {
     name:"洞性頻脈",
     en:"Sinus Tachycardia", abbr:"",
-    choices:["洞性頻脈","心房粗動","心室頻拍"],
+    cat:"tachy", choices:["洞性頻脈","心房粗動","上室頻拍"],
     why:["P波のあとにQRSが続く","QRS幅は狭い","<b>RR間隔は12マス</b>","心拍数は125/分"],
     build:function(){
       var beats=[N(0.9),N(1.7)];
@@ -766,7 +915,7 @@ var FINDINGS = {
   brady: {
     name:"洞性徐脈",
     en:"Sinus Bradycardia", abbr:"",
-    choices:["洞性徐脈","房室ブロック","洞停止"],
+    cat:"block", choices:["洞性徐脈","3度房室ブロック","洞不整脈"],
     why:["P波のあとにQRSが続く","QRS幅は狭い","<b>RR間隔は30マス</b>","心拍数は50/分"],
     build:function(){
       var beats=[N(0.9),N(1.7),N(2.9),N(4.1),N(5.3),N(6.5),N(7.7),N(8.9)];
@@ -777,7 +926,7 @@ var FINDINGS = {
   af: {
     name:"心房細動",
     en:"Atrial Fibrillation (AF)", abbr:"AF",
-    choices:["心房細動","心房粗動","洞性不整脈"],
+    cat:"tachy", choices:["心房細動","心房粗動","洞不整脈"],
     why:["明らかなP波がない","<b>RR間隔が不規則</b>","QRS幅は狭い"],
     build:function(){
       var beats=[N(0.9),N(1.7)];
@@ -791,7 +940,7 @@ var FINDINGS = {
   avb1: {
     name:"1度房室ブロック",
     en:"First-degree AV Block", abbr:"",
-    choices:["1度房室ブロック","2度房室ブロック","正常洞調律"],
+    cat:"block", choices:["1度房室ブロック","2度房室ブロック Wenckebach型","正常洞調律"],
     why:["<b>PQ時間は8マス</b>","すべてのP波が伝わる","QRSは毎回出る"],
     build:function(){
       var beats=[N(0.9),N(1.7)];
@@ -803,7 +952,7 @@ var FINDINGS = {
   wenck: {
     name:"2度房室ブロック Wenckebach型",
     en:"Second-degree AV Block, Mobitz Type I (Wenckebach)", abbr:"",
-    choices:["2度房室ブロック Wenckebach型","1度房室ブロック","洞停止"],
+    cat:"block", choices:["2度房室ブロック Wenckebach型","2度房室ブロック Mobitz II型","1度房室ブロック"],
     why:["<b>PQ時間が延びていく</b>","4マスから6マスへ","次は8マスへ","P波のあとでQRSが1拍脱落する"],
     build:function(){
       var beats=[N(0.9),
@@ -823,7 +972,7 @@ var FINDINGS = {
   vt: {
     name:"心室頻拍",
     en:"Ventricular Tachycardia (VT)", abbr:"VT",
-    choices:["心室頻拍","上室頻拍の変行伝導","心房細動"],
+    cat:"tachy", choices:["心室頻拍","上室頻拍","心室細動"],
     why:["<b>QRS幅は4マス</b>","RR間隔は10マス","心拍数は150/分","規則正しく続く"],
     build:function(){
       var beats=[N(0.9),N(1.7)];
@@ -831,24 +980,202 @@ var FINDINGS = {
       return {beats:beats, eventStart:2.1, detect:2.9, deadline:2.9+5,
               hl:{t0:2.1,t1:2.9,label:"幅広QRSが規則正しく続く"}};
     }
+  },
+  sinusArr: {
+    name:"洞不整脈",
+    en:"Sinus Arrhythmia", abbr:"",
+    cat:"block", choices:["洞不整脈","心房細動","心房期外収縮"],
+    why:["P波とQRSは1対1で続く","<b>RR間隔が伸び縮みする</b>","16マスから24マスへ変わる","P波の形は毎回同じ"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),N(2.34),N(3.06),N(3.90),N(4.86),N(5.70),N(6.42),N(7.06),N(7.70)];
+      return {beats:beats, eventStart:3.06, detect:3.90, deadline:3.90+5,
+              hl:{t0:3.06,t1:4.86,label:"RR間隔が伸び縮み"}};
+    }
+  },
+  mobitz2: {
+    name:"2度房室ブロック Mobitz II型",
+    en:"Second-degree AV Block, Mobitz Type II", abbr:"",
+    cat:"block", choices:["2度房室ブロック Mobitz II型","2度房室ブロック Wenckebach型","3度房室ブロック"],
+    why:["<b>PQ時間は4マスで一定</b>","予告なくQRSが1拍脱落する","PP間隔は20マスで一定"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),
+        {kind:"mobitz2",p:2.34,qrs:2.5},
+        {kind:"mobitz2",p:3.14,qrs:3.3},
+        {kind:"mobitz2",p:3.94,qrs:null},
+        {kind:"mobitz2",p:4.74,qrs:4.9},
+        {kind:"mobitz2",p:5.54,qrs:5.7},
+        {kind:"mobitz2",p:6.34,qrs:null},
+        {kind:"mobitz2",p:7.14,qrs:7.3}];
+      return {beats:beats, eventStart:3.94, detect:4.14, deadline:4.14+5,
+              hl:{t0:3.94,t1:4.04,label:"P波のあとにQRSなし"}};
+    }
+  },
+  avb3: {
+    name:"3度房室ブロック",
+    en:"Third-degree (Complete) AV Block", abbr:"",
+    cat:"block", choices:["3度房室ブロック","2度房室ブロック Mobitz II型","洞性徐脈"],
+    why:["P波は20マス間隔で出る","QRSは約38マス間隔で出る","<b>P波とQRSが無関係</b>","心拍数は約40/分"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      [2.34,3.14,3.94,4.74,5.54,6.34,7.14,7.94].forEach(function(pt){
+        beats.push({kind:"avb3p",p:pt,qrs:null});
+      });
+      [2.9,4.4,5.9,7.4].forEach(function(qt){
+        beats.push({kind:"avb3q",p:null,qrs:qt});
+      });
+      return {beats:beats, eventStart:2.34, detect:4.4, deadline:4.4+5,
+              hl:{t0:2.34,t1:5.9,label:"P波とQRSが無関係"}};
+    }
+  },
+  flutter: {
+    name:"心房粗動",
+    en:"Atrial Flutter (AFL)", abbr:"AFL",
+    cat:"tachy", choices:["心房粗動","心房細動","洞性頻脈"],
+    why:["のこぎり状のF波が続く","<b>F波は5マス周期</b>","心房は300/分で回る","QRSは150/分で規則正しい"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<30;i++) beats.push({kind:"fwave",p:null,qrs:2.1+i*0.2});
+      for(var j=0;j<14;j++) beats.push({kind:"flutter",p:null,qrs:2.3+j*0.4});
+      return {beats:beats, eventStart:2.1, detect:3.1, deadline:3.1+5,
+              hl:{t0:2.3,t1:3.1,label:"F波 5マス周期"}};
+    }
+  },
+  svt: {
+    name:"上室頻拍",
+    en:"Supraventricular Tachycardia (SVT)", abbr:"SVT",
+    cat:"tachy", choices:["上室頻拍","洞性頻脈","心室頻拍"],
+    why:["<b>RR間隔は8マス</b>","心拍数は約188/分","QRS幅は狭い","P波が見分けにくい"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<18;i++) beats.push({kind:"svt",p:null,qrs:2.1+i*0.32});
+      return {beats:beats, eventStart:2.1, detect:2.74, deadline:2.74+5,
+              hl:{t0:2.42,t1:2.74,label:"RR間隔 8マス"}};
+    }
+  },
+  vf: {
+    name:"心室細動",
+    en:"Ventricular Fibrillation (VF)", abbr:"VF",
+    cat:"tachy", choices:["心室細動","心室頻拍","心房細動"],
+    why:["<b>QRSが判別できない</b>","波形が不規則に震える","P波もT波も見えない"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),{kind:"vf",p:null,qrs:2.3}];
+      return {beats:beats, eventStart:2.3, detect:2.3, deadline:2.3+6,
+              hl:{t0:2.3,t1:3.5,label:"QRSが判別できない"}};
+    }
+  },
+  bbb: {
+    name:"脚ブロック",
+    en:"Bundle Branch Block (BBB)", abbr:"BBB",
+    cat:"shape", choices:["脚ブロック","心室期外収縮","WPW症候群"],
+    why:["P波とQRSは1対1で続く","<b>QRS幅は4マス</b>","毎回同じ幅広い形","T波はQRSと逆向き"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<7;i++){ var q=2.5+i*0.8; beats.push({kind:"bbb",p:q-0.16,qrs:q}); }
+      return {beats:beats, eventStart:2.34, detect:2.5, deadline:2.5+5,
+              hl:{t0:2.5,t1:2.66,label:"QRS幅 4マス"}};
+    }
+  },
+  wpw: {
+    name:"WPW症候群",
+    en:"Wolff-Parkinson-White Syndrome (WPW)", abbr:"WPW",
+    cat:"shape", choices:["WPW症候群","脚ブロック","1度房室ブロック"],
+    why:["<b>PQ時間は2.5マス</b>","3マス未満で短い","QRSの立ち上がりがなだらか","デルタ波が見える"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<7;i++){ var q=2.5+i*0.8; beats.push({kind:"wpw",p:q-0.10,qrs:q}); }
+      return {beats:beats, eventStart:2.4, detect:2.5, deadline:2.5+5,
+              hl:{t0:2.4,t1:2.64,label:"PQ時間 2.5マスとデルタ波"}};
+    }
+  },
+  longqt: {
+    name:"QT延長",
+    en:"Long QT", abbr:"",
+    cat:"shape", choices:["QT延長","高カリウム血症のテント状T波","正常洞調律"],
+    why:["<b>QT時間は12マス</b>","T波の終わりが遅い","RR間隔は20マス","QTcは約0.54秒"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<7;i++){ var q=2.5+i*0.8; beats.push({kind:"longqt",p:q-0.16,qrs:q}); }
+      return {beats:beats, eventStart:2.34, detect:2.98, deadline:2.98+5,
+              hl:{t0:2.5,t1:2.98,label:"QT時間 12マス"}};
+    }
+  },
+  hyperk: {
+    name:"高カリウム血症のテント状T波",
+    en:"Hyperkalemia, Peaked T Waves", abbr:"",
+    cat:"shape", choices:["高カリウム血症のテント状T波","QT延長","正常洞調律"],
+    why:["<b>T波が高く鋭く尖る</b>","T波の高さは約8mm","左右対称のテント状","P波は平たい"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<7;i++){ var q=2.5+i*0.8; beats.push({kind:"hyperk",p:q-0.16,qrs:q}); }
+      return {beats:beats, eventStart:2.34, detect:2.79, deadline:2.79+5,
+              hl:{t0:2.66,t1:2.79,label:"テント状T波"}};
+    }
   }
+
 };
 
-function makePlan(){
-  var plan = ["pvc","normal"];
-  plan = plan.concat(shuffle(["tachy","brady","af","avb1"]));
-  plan.push(Math.random() < 0.5 ? "pac" : "pvc");
-  plan.push("wenck");
-  plan.push("vt");
-  plan.push(shuffle(["af","vt","wenck","pvc"])[0]);
-  return plan;
+/* 範囲選択 正常洞調律は全部の範囲だけに入る */
+var RANGES = [
+  {key:"all",   label:"全部"},
+  {key:"extra", label:"期外収縮"},
+  {key:"block", label:"徐脈とブロック"},
+  {key:"tachy", label:"頻脈"},
+  {key:"shape", label:"形の異常"}
+];
+var selectedRange = "all";
+var dexRange = "all";
+function rangeLabel(key){
+  for(var i=0;i<RANGES.length;i++) if(RANGES[i].key === key) return RANGES[i].label;
+  return "全部";
+}
+function rangeKeys(key){
+  if(key === "all") return CHAR_ORDER.slice();
+  return CHAR_ORDER.filter(function(k){ return FINDINGS[k].cat === key; });
+}
+function makePlan(range){
+  range = range || selectedRange;
+  if(range === "all"){
+    var rest = CHAR_ORDER.filter(function(k){ return k !== "pvc" && k !== "normal"; });
+    return ["pvc","normal"].concat(shuffle(rest).slice(0,8));
+  }
+  var pool = rangeKeys(range);
+  var plan = [];
+  while(plan.length < TOTAL_ROUNDS){
+    var cycle = shuffle(pool);
+    if(plan.length && cycle.length > 1 && cycle[0] === plan[plan.length-1]){
+      var tmp = cycle[0]; cycle[0] = cycle[1]; cycle[1] = tmp;
+    }
+    plan = plan.concat(cycle);
+  }
+  return plan.slice(0, TOTAL_ROUNDS);
+}
+function choiceNames(key, range){
+  var pool = rangeKeys(range || "all");
+  var picked = [];
+  function tryAdd(k){
+    if(k && k !== key && picked.indexOf(k) < 0 && picked.length < 2) picked.push(k);
+  }
+  /* まず同じ範囲の中で近い所見を選ぶ */
+  FINDINGS[key].choices.forEach(function(name){
+    var k = keyForName(name);
+    if(pool.indexOf(k) >= 0) tryAdd(k);
+  });
+  shuffle(pool).forEach(tryAdd);
+  /* 範囲に3所見未満のときだけ範囲外から補う */
+  FINDINGS[key].choices.forEach(function(name){ tryAdd(keyForName(name)); });
+  shuffle(CHAR_ORDER).forEach(tryAdd);
+  return shuffle([key].concat(picked)).map(function(k){ return FINDINGS[k].name; });
+}
+function keyForName(name){
+  for(var k in FINDINGS){ if(FINDINGS[k].name === name) return k; }
+  return null;
 }
 
 /* ---------- 所見キャラ ----------
    櫻井式 一言で特性を言えるまで尖らせ シルエットで立つ
    ご褒美は仲間入り 正解すると図鑑に仲間入りする
    表情と動きは大げさに */
-var CHAR_ORDER = ["pvc","pac","normal","tachy","brady","af","avb1","wenck","vt"];
+var CHAR_ORDER = ["normal","pvc","pac","brady","sinusArr","avb1","wenck","mobitz2","avb3","tachy","af","flutter","svt","vt","vf","bbb","wpw","longqt","hyperk"];
 var CHARACTERS = {
   pvc:   {name:"ピョン",   trait:"早く飛び出す",       color:"#e0523f", accent:"#f5b921", anim:"leap"},
   pac:   {name:"ピコ",     trait:"早い合図を出す",     color:"#14919b", accent:"#f5b921", anim:"bob"},
@@ -858,7 +1185,17 @@ var CHARACTERS = {
   af:    {name:"フルエ",   trait:"震えてばらつく",     color:"#8b5cc7", accent:"#d9c6f5", anim:"shake"},
   avb1:  {name:"文太",     trait:"伝言がいつも遅れる", color:"#d98a2b", accent:"#fff3dd", anim:"slow"},
   wenck: {name:"文次",     trait:"だんだん遅れて落とす", color:"#c25e7e", accent:"#ffe3ec", anim:"bob"},
-  vt:    {name:"ドン太",   trait:"幅広く連打する",     color:"#a51f2d", accent:"#f5b921", anim:"stomp"}
+  vt:    {name:"ドン太",   trait:"幅広く連打する",     color:"#a51f2d", accent:"#f5b921", anim:"stomp"},
+  sinusArr:{name:"ユラ",   trait:"間隔が伸び縮みする", color:"#3d9db5", accent:"#d6f2f8", anim:"slow"},
+  mobitz2:{name:"文三",    trait:"予告なしに落とす",   color:"#b5651d", accent:"#ffe8d1", anim:"bob"},
+  avb3:  {name:"バラ",     trait:"心房と心室が別々に動く", color:"#6a5acd", accent:"#e2dcff", anim:"shake"},
+  flutter:{name:"ノコ",    trait:"のこぎり波で刻む",   color:"#c2187a", accent:"#ffd3ea", anim:"shake"},
+  svt:   {name:"シュン",   trait:"突然速く回り出す",   color:"#1f7ad1", accent:"#d3ecff", anim:"leap"},
+  vf:    {name:"ザワ",     trait:"波形が崩れて震える", color:"#8e2434", accent:"#ffc9d1", anim:"shake"},
+  bbb:   {name:"マタ",     trait:"伝わりが遠回りする", color:"#4e7a3a", accent:"#e2f0cf", anim:"slow"},
+  wpw:   {name:"ヌケ",     trait:"近道で先回りする",   color:"#d1603d", accent:"#ffe3d3", anim:"leap"},
+  longqt:{name:"ノビ",     trait:"終わりが長く伸びる", color:"#5b7fa6", accent:"#ddeaf6", anim:"slow"},
+  hyperk:{name:"トンガリ", trait:"T波が鋭く尖る",     color:"#a67c00", accent:"#fff0b8", anim:"stomp"}
 };
 function face(x1, x2, y, eye, wide){
   var m = wide
@@ -931,6 +1268,70 @@ function charSVG(key, sil){
       + '<rect x="70" y="80" width="26" height="17" rx="3" fill="' + a + '" transform="rotate(24 83 88)"/>'
       + '<circle cx="76" cy="72" r="2.6" fill="' + c + '"/><circle cx="84" cy="78" r="2.6" fill="' + c + '"/>'
       + face(40, 56, 56, sil ? eye : "#ffffff", true);
+  }else if(key === "sinusArr"){
+    s = '<path d="M12 30 Q26 18 40 30 T68 30 T96 30" fill="none" stroke="' + a + '" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M34 90 L40 76 M60 90 L56 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<ellipse cx="48" cy="58" rx="25" ry="21" fill="' + c + '"/>'
+      + '<path d="M24 54 Q12 48 8 58 M72 54 Q84 48 88 58" fill="none" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(40, 57, 55, sil ? eye : "#ffffff", false);
+  }else if(key === "mobitz2"){
+    s = '<path d="M36 90 L42 76 M60 90 L56 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<circle cx="50" cy="56" r="24" fill="' + c + '"/>'
+      + '<path d="M26 44 Q50 24 74 44 L74 50 L26 50 Z" fill="' + c + '"/>'
+      + '<rect x="22" y="48" width="56" height="6" rx="3" fill="' + a + '"/>'
+      + '<path d="M70 62 L86 74" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="72" y="82" width="26" height="16" rx="3" fill="' + a + '" transform="rotate(38 85 90)"/>'
+      + '<path d="M84 66 L84 76 M78 72 L84 78 L90 72" fill="none" stroke="' + a + '" stroke-width="4" stroke-linecap="round"/>'
+      + face(42, 58, 58, sil ? eye : "#ffffff", true);
+  }else if(key === "avb3"){
+    s = '<circle cx="32" cy="38" r="19" fill="' + c + '"/>'
+      + '<circle cx="70" cy="66" r="23" fill="' + a + '"/>'
+      + '<path d="M48 44 L56 52 M56 44 L48 52" stroke="' + (sil ? c : "#ffffff") + '" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M24 84 L28 74 M76 94 L74 88" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(25, 39, 36, sil ? eye : "#ffffff", false)
+      + face(62, 78, 63, eye, true);
+  }else if(key === "flutter"){
+    s = '<polygon points="6,34 20,20 30,34 44,20 54,34 68,20 78,34 94,20 94,40 6,40" fill="' + a + '"/>'
+      + '<path d="M36 92 L42 78 M60 92 L56 78" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="26" y="44" width="48" height="38" rx="13" fill="' + c + '"/>'
+      + '<path d="M26 62 L14 52 M74 62 L86 52" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(42, 58, 60, sil ? eye : "#ffffff", true);
+  }else if(key === "svt"){
+    s = '<path d="M50 8 L62 34 L38 34 Z" fill="' + a + '"/>'
+      + '<path d="M18 48 Q50 34 82 48 Q50 62 18 48 Z" fill="' + c + '"/>'
+      + '<path d="M30 62 Q50 54 70 62 L54 88 Q50 93 46 88 Z" fill="' + c + '"/>'
+      + '<path d="M8 40 Q4 56 12 68 M92 40 Q96 56 88 68" fill="none" stroke="' + a + '" stroke-width="5" stroke-linecap="round"/>'
+      + face(42, 58, 50, sil ? eye : "#ffffff", true);
+  }else if(key === "vf"){
+    s = '<polygon points="50,6 60,22 78,14 80,32 96,38 86,52 96,68 78,72 80,90 62,82 50,96 38,82 20,90 22,72 4,68 14,52 4,38 20,32 22,14 40,22" fill="' + c + '"/>'
+      + '<polyline points="18,58 30,44 40,64 50,40 60,66 70,46 82,58" fill="none" stroke="' + a + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+      + face(42, 58, 34, sil ? eye : "#ffffff", true);
+  }else if(key === "bbb"){
+    s = '<path d="M50 14 L50 40 M50 40 L28 66 M50 40 L72 66" fill="none" stroke="' + a + '" stroke-width="7" stroke-linecap="round"/>'
+      + '<circle cx="50" cy="12" r="6" fill="' + a + '"/>'
+      + '<path d="M34 92 L38 78 M62 92 L58 78" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="26" y="46" width="48" height="36" rx="13" fill="' + c + '"/>'
+      + '<path d="M26 60 L12 70 M74 60 L88 50" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(42, 58, 60, sil ? eye : "#ffffff", false);
+  }else if(key === "wpw"){
+    s = '<path d="M14 84 Q14 30 52 26" fill="none" stroke="' + a + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 9"/>'
+      + '<polygon points="88,18 64,24 76,40" fill="' + a + '"/>'
+      + '<path d="M38 92 L44 78 M62 92 L58 78" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<ellipse cx="52" cy="60" rx="24" ry="21" fill="' + c + '" transform="rotate(-10 52 60)"/>'
+      + '<path d="M72 52 L88 42 M30 66 L16 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(46, 62, 57, sil ? eye : "#ffffff", true);
+  }else if(key === "longqt"){
+    s = '<path d="M30 88 Q64 96 94 78" fill="none" stroke="' + a + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<path d="M34 90 L40 76 M56 90 L52 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<circle cx="46" cy="56" r="24" fill="' + c + '"/>'
+      + '<path d="M24 44 Q46 26 68 44" fill="none" stroke="' + a + '" stroke-width="6" stroke-linecap="round"/>'
+      + face(38, 55, 54, sil ? eye : "#ffffff", false);
+  }else if(key === "hyperk"){
+    s = '<polygon points="50,4 78,52 22,52" fill="' + a + '"/>'
+      + '<path d="M36 92 L42 78 M60 92 L56 78" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="26" y="50" width="48" height="32" rx="12" fill="' + c + '"/>'
+      + '<path d="M26 64 L12 56 M74 64 L88 56" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(42, 58, 63, sil ? eye : "#ffffff", true);
   }else{ /* vt */
     s = '<path d="M22 44 L6 20 M78 44 L94 20" stroke="' + c + '" stroke-width="7" stroke-linecap="round"/>'
       + '<circle cx="6" cy="18" r="7" fill="' + a + '"/><circle cx="94" cy="18" r="7" fill="' + a + '"/>'
@@ -947,40 +1348,195 @@ function charSVG(key, sil){
 var DEX_INFO = {
   pvc:   {def:["心室から早く出る拍","P波を伴わない"],
           diff:["心房期外収縮は早いP波がある","QRS幅が狭ければ上室由来を考える"],
+          mech:["心室のどこかが早く興奮する","伝導路を通らないので幅が広い"],
+          clinical:["単発なら様子見も多い","連発や頻発は評価が要る"],
           caution:["連発するときは要注意","1拍だけでも形を確認する"]},
   pac:   {def:["心房から早く出る拍","早いP波が合図になる"],
           diff:["心室期外収縮はQRS幅が広い","前の拍より早いP波を探す"],
+          mech:["心房のどこかが早く興奮する","心室へは通常の道で伝わる"],
+          clinical:["多くは経過観察でよい","頻発は心房細動と関係することがある"],
           caution:["P波が前のT波に重なることがある","T波の形が変わっていないか比べる"]},
   normal:{def:["P波とQRSが1対1で続く","間隔も規則正しい"],
           diff:["PQ時間は3から5マス","RR間隔のばらつきを見る"],
+          mech:["洞結節が合図を出す","心房から心室へ順に伝わる"],
+          clinical:["正常の基準になる","他の所見と比べる物差しになる"],
           caution:["心拍数で呼び方が変わる","60から100/分が目安"]},
   tachy: {def:["洞結節からの拍が速い","心拍数は100/分を超える"],
           diff:["P波がQRSの前に見える","QRS幅は狭いことが多い"],
+          mech:["洞結節の合図が速くなる","発熱や脱水や痛みで起こる"],
+          clinical:["速さ自体より原因が大事","原因を取り除くと戻りやすい"],
           caution:["速くなる原因を探すことが大切","発熱や脱水でも速くなる"]},
   brady: {def:["洞結節からの拍が遅い","心拍数は60/分を下回る"],
           diff:["P波とQRSは1対1で続く","脱落する拍はない"],
+          mech:["洞結節の合図が遅くなる","睡眠中や運動選手でも見られる"],
+          clinical:["症状がなければ様子見も多い","めまいや失神は評価が要る"],
           caution:["眠っているときは遅くなりやすい","めまいがあるときは要注意"]},
   af:    {def:["心房が細かく震える","RR間隔がばらつく"],
           diff:["明らかなP波がない","QRS幅は狭いことが多い"],
+          mech:["心房の中で興奮が乱れる","房室結節を不規則に通る"],
+          clinical:["心房に血栓ができやすい","脳梗塞の予防が大事になる"],
           caution:["脈の速さも一緒に見る","速い拍が続くときは要注意"]},
   avb1:  {def:["P波からQRSまでが長い","拍は毎回伝わる"],
           diff:["PQ時間は5マスを超える","脱落するQRSはない"],
+          mech:["房室結節の伝わりが遅い","遅れても毎回心室へ届く"],
+          clinical:["多くは症状が出にくい","薬の影響を確認する"],
           caution:["PQ時間を毎拍測る","延び方に変化がないか見る"]},
   wenck: {def:["PQ時間が延びていく","やがてQRSが1拍落ちる"],
           diff:["PP間隔はほぼ一定","脱落のあとはPQ時間が戻る"],
+          mech:["房室結節の伝わりが少しずつ遅れる","限界で1拍伝わらなくなる"],
+          clinical:["若い人や運動選手でも見られる","症状や脱落の頻度で評価する"],
           caution:["P波だけの場所を探す","洞停止と見分ける"]},
   vt:    {def:["心室からの幅広QRSが続く","速く規則正しい"],
           diff:["QRS幅は3マス以上","P波との関係が崩れる"],
-          caution:["緊急性が高い所見","幅広で速い拍はまず疑う"]}
+          mech:["心室から速い興奮が続く","伝導路を通らないので幅が広い"],
+          clinical:["血圧が下がりやすい","緊急性が高くすぐ対応が要る"],
+          caution:["緊急性が高い所見","幅広で速い拍はまず疑う"]},
+  sinusArr:{def:["洞結節からの拍の間隔が変わる","呼吸に合わせて伸び縮みする"],
+          diff:["P波の形は毎回同じ","心房細動はP波がない"],
+          mech:["呼吸で迷走神経の働きが変わる","吸うと速く吐くと遅くなる"],
+          clinical:["若い人では生理的なことが多い","病的とは限らない"],
+          caution:["RR間隔の変化を追う","P波がそろっているか見る"]},
+  mobitz2:{def:["PQ時間が一定のまま","QRSが突然1拍落ちる"],
+          diff:["Wenckebach型はPQ時間が延びる","脱落の前触れがない"],
+          mech:["房室結節より下の伝導が途切れる","ヒス束以下の障害が多い"],
+          clinical:["完全房室ブロックへ進みやすい","ペースメーカーを検討する"],
+          caution:["PQ時間が一定か測る","脱落の回数を数える"]},
+  avb3:  {def:["心房と心室が別々に動く","P波とQRSに関係がない"],
+          diff:["PP間隔とRR間隔がそれぞれ一定","PQ時間は毎回変わる"],
+          mech:["心房の合図が心室へ届かない","心室は補充調律で遅く動く"],
+          clinical:["失神や心不全の原因になる","ペースメーカーが要ることが多い"],
+          caution:["P波を全部拾う","QRSの間隔も測る"]},
+  flutter:{def:["心房が規則正しく速く回る","のこぎり状のF波が続く"],
+          diff:["F波は5マス周期でそろう","心房細動は間隔がばらつく"],
+          mech:["心房の中で興奮が旋回する","房室結節が一部だけ通す"],
+          clinical:["心房に血栓ができやすい","脳梗塞の予防が大事になる"],
+          caution:["基線ののこぎり波を探す","QRSの速さも見る"]},
+  svt:   {def:["心室より上で始まる速い拍","突然始まって規則正しい"],
+          diff:["QRS幅は狭いことが多い","洞性頻脈はP波が見える"],
+          mech:["房室結節の周りで興奮が回る","回路ができて速く続く"],
+          clinical:["動悸や息切れの原因になる","長く続くと血圧が下がる"],
+          caution:["始まり方が突然か見る","幅広いときは心室頻拍を疑う"]},
+  vf:    {def:["心室が無秩序に震える","QRSが判別できない"],
+          diff:["心室頻拍はQRSが規則正しい","心房細動はQRSが見える"],
+          mech:["心室の興奮がばらばらになる","血液を送り出せなくなる"],
+          clinical:["心停止の波形","除細動と胸骨圧迫がすぐ要る"],
+          caution:["脈があるか確かめる","迷わず緊急対応する"]},
+  bbb:   {def:["脚のどちらかの伝導が止まる","QRS幅が広くなる"],
+          diff:["P波とQRSは1対1で続く","心室期外収縮は早く出る"],
+          mech:["片側の心室へ遅れて伝わる","興奮が筋肉を遠回りする"],
+          clinical:["心臓の病気の手がかりになる","新しい出現は評価が要る"],
+          caution:["QRS幅を毎拍測る","形が毎回同じか見る"]},
+  wpw:   {def:["副伝導路で心室が早く興奮する","PQ時間が短くデルタ波が出る"],
+          diff:["PQ時間は3マス未満","脚ブロックはPQ時間が正常"],
+          mech:["房室結節を通らない近道がある","心室の一部が先に興奮する"],
+          clinical:["発作性頻拍の原因になる","心房細動では速くなりすぎる"],
+          caution:["デルタ波を探す","頻拍のときの速さに注意する"]},
+  longqt:{def:["心室の興奮の終わりが遅い","QT時間が長くなる"],
+          diff:["T波の終わりまで測る","心拍数で補正して評価する"],
+          mech:["心筋の再分極が遅れる","薬や電解質異常でも起こる"],
+          clinical:["トルサード型心室頻拍の土台になる","失神の原因になる"],
+          caution:["QTcで評価する","原因の薬を確認する"]},
+  hyperk:{def:["血清カリウムが高い状態","T波が高く鋭く尖る"],
+          diff:["T波が左右対称のテント状","QT延長はT波の終わりが遅い"],
+          mech:["カリウムが心筋の電気を変える","再分極が速く尖って見える"],
+          clinical:["進むと心室細動や心静止になる","緊急の治療が要る"],
+          caution:["P波とQRS幅も見る","血液検査で確かめる"]}
+
 };
+/* 図鑑の出典 所見ごと */
+var SRC_ECG = ["MSDマニュアル 心電図検査","https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/心血管系に関する検査および手技/心電図検査"];
+var SRC_NURSE = ["ナース専科 心電図の基礎知識と基準値","https://media.nurse-senka.com/articles/categories/cardiovascular-department/000000845/"];
+var SRC_AF = ["MSDマニュアル 心房細動と心房粗動","https://www.msdmanuals.com/ja-jp/home/06-心臓と血管の病気/心拍リズムの異常/心房細動と心房粗動"];
+var SRC_AVB = ["MSDマニュアル 房室ブロック","https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block"];
+var DEX_SRC = {
+  normal:SRC_ECG, pvc:SRC_NURSE, pac:SRC_NURSE, brady:SRC_NURSE,
+  sinusArr:["愛知県医師会 現代医学 心電図ECGの読み方","https://www.aichi.med.or.jp/webcms/wp-content/uploads/2024/12/71_2_p130_Graphs-Watanabe.pdf"],
+  avb1:SRC_AVB, wenck:SRC_AVB, mobitz2:SRC_AVB, avb3:SRC_AVB,
+  tachy:SRC_NURSE, af:SRC_AF, flutter:SRC_AF,
+  svt:["MSDマニュアル 上室頻拍","https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/不整脈の各論/リエントリー性-発作性-上室頻拍-psvt"],
+  vt:["MSDマニュアル 心室頻拍","https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/不整脈の各論/心室頻拍-vt"],
+  vf:["MSDマニュアル 成人における心肺蘇生","https://www.msdmanuals.com/ja-jp/professional/21-救命医療/心停止と心肺蘇生-cpr/成人における心肺蘇生-cpr"],
+  bbb:SRC_ECG,
+  wpw:["MSDマニュアル WPW症候群","https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/不整脈の各論/wpw症候群"],
+  longqt:["MSDマニュアル QT延長症候群","https://www.msdmanuals.com/ja-jp/professional/04-心血管疾患/不整脈疾患/qt延長症候群"],
+  hyperk:["MSDマニュアル 高カリウム血症","https://www.msdmanuals.com/ja-jp/professional/10-内分泌疾患と代謝性疾患/電解質障害/高カリウム血症"]
+};
+
+/* 解説 判読の順番
+   心電図マイスターチャンネルの系統的な読み方をもとに
+   文章は自分の言葉で書いた 数値は出典で確認済み */
+var GUIDE = [
+  {title:"リズム", role:"全体を見る",
+   look:["QRSとQRSの間隔を見る","規則正しいかを先に決める"],
+   measure:["<b>RR間隔</b>がほぼそろう","ばらつけば不整を疑う"],
+   finds:["心房細動","洞不整脈","心室期外収縮","心房期外収縮"],
+   sample:function(){ return {beats:[N(0.5),N(1.3),N(2.1),N(2.9)], end:3.6,
+     hl:{t0:1.3,t1:2.1,label:"RR間隔 20マス"}}; }},
+  {title:"心拍数", role:"速さを数える",
+   look:["RR間隔のマス数を数える","1500をマス数で割る"],
+   measure:["<b>60〜100/分</b>が目安","RR間隔は15〜25マス","100/分を超えたら頻脈","60/分未満は徐脈"],
+   finds:["洞性頻脈","洞性徐脈","上室頻拍","心室頻拍"],
+   sample:function(){
+     var beats=[]; for(var i=0;i<7;i++){ var q=0.62+i*0.48; beats.push({kind:"tachy",p:q-0.16,qrs:q}); }
+     return {beats:beats, end:3.6, hl:{t0:1.10,t1:1.58,label:"RR間隔 12マス 125/分"}}; }},
+  {title:"P波", role:"心房の合図",
+   look:["QRSの前にP波があるか","形と出る間隔がそろうか"],
+   measure:["幅は<b>0.12秒未満</b>","3マス未満が目安","II誘導では上向き","高さは2.5mm未満"],
+   finds:["心房期外収縮","心房細動","心房粗動","心室期外収縮"],
+   sample:function(){ return {beats:[N(0.9),N(1.7),N(2.5)], end:3.6,
+     hl:{t0:1.54,t1:1.64,label:"P波 幅3マス未満"}}; }},
+  {title:"PQ時間", role:"伝わる速さ",
+   look:["P波の始まりから測る","QRSの始まりまで測る"],
+   measure:["<b>0.12〜0.20秒</b>が目安","3〜5マスが目安","5マスを超えたら延長"],
+   finds:["1度房室ブロック","2度房室ブロック Wenckebach型","WPW症候群"],
+   sample:function(){ return {beats:[N(0.7),N(1.5),{kind:"avb1",p:2.0,qrs:2.32},N(3.12)], end:3.6,
+     hl:{t0:2.0,t1:2.32,label:"PQ時間 8マス"}}; }},
+  {title:"QRS", role:"心室の興奮",
+   look:["QRSの幅と形を見る","毎回同じ形か比べる"],
+   measure:["幅は<b>0.12秒未満</b>","3マス未満が目安","3マス以上は幅広","速くて幅広なら心室頻拍をまず疑う"],
+   finds:["心室期外収縮","心室頻拍","脚ブロック","心房期外収縮"],
+   sample:function(){ return {beats:[N(0.7),N(1.5),{kind:"pvc",p:null,qrs:2.02},N(3.02)], end:3.6,
+     hl:{t0:2.02,t1:2.18,label:"QRS幅 4マス"}}; }},
+  {title:"STとT波", role:"興奮の終わり",
+   look:["QRSのあとのST部分を見る","T波の向きと形を見る"],
+   measure:["ST部分は<b>基線に近い</b>","II誘導でT波は上向き","上昇や低下は虚血の手がかり","逆向きT波は幅広QRSの手がかり"],
+   finds:["QT延長","高カリウム血症のテント状T波","心室期外収縮"],
+   sample:function(){ return {beats:[N(0.9),N(1.7),N(2.5)], end:3.6,
+     hl:{t0:1.58,t1:1.88,label:"ST部分とT波"}}; }}
+];
+function renderGuide(){
+  els.guideList.innerHTML = GUIDE.map(function(g, i){
+    return '<article class="guide-card">'
+      + '<div class="guide-head"><span class="guide-no">' + (i+1) + '</span>'
+      + '<h3>' + g.title + '</h3><span class="guide-role">' + g.role + '</span></div>'
+      + '<div class="guide-strip"><div class="strip-wrap">'
+      + '<canvas id="guideStrip' + i + '" role="img" aria-label="' + g.title + 'の波形見本"></canvas>'
+      + '</div></div>'
+      + '<div class="guide-sec"><div class="fb-head">見る所</div><ul class="why-list">'
+      + whyItems(g.look) + '</ul></div>'
+      + '<div class="guide-measure"><div class="fb-head">目安</div>'
+      + g.measure.map(function(line){ return '<div class="m-line">' + line + '</div>'; }).join("")
+      + '</div>'
+      + '<div class="guide-sec"><div class="fb-head">つかめる所見</div><div class="finding-chips">'
+      + g.finds.map(function(name){ return '<span class="f-chip">' + phrases(name) + '</span>'; }).join("")
+      + '</div></div></article>';
+  }).join("");
+  GUIDE.forEach(function(g, i){
+    var smp = g.sample();
+    drawOn(document.getElementById("guideStrip" + i), smp.beats, smp.end, smp.hl);
+  });
+}
+
 /* 段階練習 近い所見をまとめる */
 var STAGES = [
-  {no:1, title:"間隔を読む", keys:["normal","tachy","brady"],
-   sub:"正常と頻脈と徐脈を見分ける"},
-  {no:2, title:"早い拍と震えを読む", keys:["pvc","pac","af"],
-   sub:"期外収縮と心房細動を見分ける"},
-  {no:3, title:"伝わり方を読む", keys:["avb1","wenck","vt"],
-   sub:"房室ブロックと心室頻拍を見分ける"}
+  {no:1, title:"間隔と伝導を読む", keys:["normal","brady","sinusArr","avb1","wenck","mobitz2","avb3"],
+   sub:"徐脈とブロックを見分ける"},
+  {no:2, title:"早い拍と震えを読む", keys:["pvc","pac","af","flutter"],
+   sub:"期外収縮と心房の震えを見分ける"},
+  {no:3, title:"速い拍を読む", keys:["tachy","svt","vt","vf"],
+   sub:"頻脈の種類を見分ける"},
+  {no:4, title:"形の異常を読む", keys:["bbb","wpw","longqt","hyperk"],
+   sub:"QRSとT波の形を見分ける"}
 ];
 /* 所見ごとの成績 この画面を開いている間残る */
 var STATS = {};
@@ -993,8 +1549,8 @@ function statRate(key){
   var st = STATS[key];
   return st.tries ? Math.round(st.ok / st.tries * 100) : null;
 }
-function weakKeys(){
-  return CHAR_ORDER.filter(function(k){ return STATS[k].tries > 0; })
+function weakKeys(pool){
+  return (pool || CHAR_ORDER).filter(function(k){ return STATS[k].tries > 0; })
     .sort(function(a,b){
       var ra = STATS[a].ok / STATS[a].tries, rb = STATS[b].ok / STATS[b].tries;
       if(ra !== rb) return ra - rb;
@@ -1028,12 +1584,36 @@ var collection = {};
 function collectionCount(){
   return CHAR_ORDER.filter(function(k){ return collection[k]; }).length;
 }
+function renderRangeChips(el, current, onPick){
+  if(!el) return;
+  el.innerHTML = "";
+  RANGES.forEach(function(r){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "range-chip" + (r.key === current ? " on" : "");
+    b.setAttribute("aria-pressed", r.key === current ? "true" : "false");
+    b.innerHTML = phrases(r.label) + "<small>" + rangeKeys(r.key).length + "所見</small>";
+    b.addEventListener("click", function(){ onPick(r.key); });
+    el.appendChild(b);
+  });
+}
+function renderRangePickers(){
+  renderRangeChips(els.titleRange, selectedRange, function(key){
+    selectedRange = key; renderRangePickers();
+  });
+  renderRangeChips(els.trainRange, selectedRange, function(key){
+    selectedRange = key; renderRangePickers(); renderTrain();
+  });
+  renderRangeChips(els.dexRange, dexRange, function(key){
+    dexRange = key; renderRangePickers(); renderDex(null);
+  });
+}
 function renderDex(justKey){
   var count = collectionCount() + " / " + CHAR_ORDER.length;
   els.dexCount.textContent = count;
   if(els.homeDexCount) els.homeDexCount.textContent = count;
   els.dexGrid.innerHTML = "";
-  CHAR_ORDER.forEach(function(k){
+  rangeKeys(dexRange).forEach(function(k){
     var ch = CHARACTERS[k], got = !!collection[k];
     var rate = statRate(k);
     var d = document.createElement("button");
@@ -1078,12 +1658,19 @@ function openDexDetail(key){
       + f.name + 'の波形見本"></canvas></div></div>'
       + '<div class="dd-sec"><div class="fb-head">定義</div><ul class="why-list">'
       + whyItems(info.def) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">なぜそうなるか</div><ul class="why-list">'
+      + whyItems(info.mech) + "</ul></div>"
       + '<div class="dd-sec"><div class="fb-head">根拠</div><ul class="why-list">'
       + whyItems(f.why) + "</ul></div>"
       + '<div class="dd-sec"><div class="fb-head">見分け方</div><ul class="why-list">'
       + whyItems(info.diff) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">臨床で大事なこと</div><ul class="why-list">'
+      + whyItems(info.clinical) + "</ul></div>"
       + '<div class="dd-sec"><div class="fb-head">注意</div><ul class="why-list">'
       + whyItems(info.caution) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">出典</div><div class="dd-src">'
+      + '<a href="' + DEX_SRC[key][1] + '" target="_blank" rel="noopener">' + DEX_SRC[key][0] + '</a>'
+      + '<span class="url">' + DEX_SRC[key][1] + '</span></div></div>'
       + '<div class="dd-actions">'
       + '<button class="btn btn-next" id="ddDrillBtn" type="button">この所見を特訓する</button>'
       + '<button class="btn btn-sub" id="ddTrainBtn" type="button">段階練習と特訓へ</button>'
@@ -1170,8 +1757,8 @@ function renderJoin(key, state){
 /* ---------- 状態 ---------- */
 var els = {};
 ["score","drainTag","combo","comboStat","round","soundBtn","ohagi","actor","dexCount","dexGrid","verdictLabel","joinBanner","finalDex",
- "viewHome","viewGame","viewDex","viewDexDetail","viewTrain","viewResult","viewRecord","homeOhagi","titleChars","homeDexCount","homeRate","homeTries","recordDex",
- "modeNormal","modeTrain","modeDex","modeRecord","gameHomeBtn","dexHomeBtn","dexDetailBackBtn","trainHomeBtn","recordHomeBtn","resultBackBtn","dexDetail","resultOhagi","resultStatus",
+ "viewHome","viewGame","viewGuide","titleRange","trainRange","dexRange","gameRangeTag","viewDex","viewDexDetail","viewTrain","viewResult","viewRecord","guideList","homeOhagi","titleChars","homeDexCount","homeRate","homeTries","recordDex",
+ "modeNormal","modeGuide","modeTrain","modeDex","modeRecord","gameHomeBtn","guideHomeBtn","dexHomeBtn","dexDetailBackBtn","trainHomeBtn","recordHomeBtn","resultBackBtn","dexDetail","resultOhagi","resultStatus",
  "stageList","weakNames","weakBtn","drillGrid","statList","resultDexBtn","resultHomeBtn",
  "strip","stripCard","status","flowBtns","stopBtn","passBtn","choiceArea","multChip",
  "choices","feedbackArea","verdict","why","points","nextBtn","result","resultTitle",
@@ -1180,25 +1767,45 @@ var els = {};
 
 els.drainTag.textContent = "−" + DRAIN_PER_SEC + "/秒";
 var G = null;
-function startGame(plan, mode){
+function startGame(plan, mode, range){
   G = {score:START_SCORE, combo:0, maxCombo:0, correct:0,
-       plan:plan, total:plan.length, mode:mode, roundIdx:0, review:[], over:false};
+       plan:plan, total:plan.length, mode:mode, range:range || selectedRange,
+       roundIdx:0, review:[], over:false};
+  els.gameRangeTag.textContent = "判読・" + rangeLabel(G.range);
   renderDex(null);
   document.getElementById("controls").hidden = false;
   goView("game");
   startRound();
 }
-function startNormal(){ startGame(makePlan(), "normal"); }
+function startNormal(){ startGame(makePlan(selectedRange), "normal", selectedRange); }
 function repeatPlan(keys, total){
   var plan = [];
-  while(plan.length < total) plan = plan.concat(shuffle(keys));
+  while(plan.length < total){
+    var cycle = shuffle(keys);
+    if(plan.length && cycle.length > 1 && cycle[0] === plan[plan.length-1]){
+      var tmp = cycle[0]; cycle[0] = cycle[1]; cycle[1] = tmp;
+    }
+    plan = plan.concat(cycle);
+  }
   return plan.slice(0, total);
 }
-function startStage(stage){ startGame(repeatPlan(stage.keys, 6), "stage"); }
-function startDrill(keys, total){ startGame(repeatPlan(keys, total), "drill"); }
+function stageKeys(stage){
+  if(selectedRange === "all") return stage.keys;
+  var pool = rangeKeys(selectedRange);
+  return stage.keys.filter(function(k){ return pool.indexOf(k) >= 0; });
+}
+function startStage(stage){
+  var keys = stageKeys(stage);
+  if(keys.length < 2) return;
+  startGame(repeatPlan(keys, 6), "stage", selectedRange);
+}
+function startDrill(keys, total){
+  var range = keys.length === 1 ? FINDINGS[keys[0]].cat : selectedRange;
+  startGame(repeatPlan(keys, total), "drill", range);
+}
 function newGame(){
   if(G && G.mode === "normal"){ startNormal(); return; }
-  if(G){ startGame(repeatPlan(G.plan.filter(function(k,i){ return G.plan.indexOf(k) === i; }), G.total), G.mode); return; }
+  if(G){ startGame(repeatPlan(G.plan.filter(function(k,i){ return G.plan.indexOf(k) === i; }), G.total), G.mode, G.range); return; }
   startNormal();
 }
 
@@ -1241,8 +1848,12 @@ function startRound(){
        eventStart:built.eventStart, detect:built.detect, deadline:built.deadline,
        hl:built.hl, state:"flow", startAt:performance.now(), pausedTotal:0,
        pauseStart:null, frozenEnd:null, mult:1, lastT:0, beepIdx:0, drainAcc:0,
-       qrsTimes:built.beats.filter(function(b){return b.qrs!==null&&b.qrs!==undefined&&b.qrs>0;})
-                           .map(function(b){return {t:b.qrs+0.04, wide:(b.kind==="pvc"||b.kind==="vt")};})};
+       qrsTimes:built.beats.filter(function(b){
+                             return b.qrs!==null&&b.qrs!==undefined&&b.qrs>0
+                               && b.kind!=="vf" && b.kind!=="fwave";})
+                           .map(function(b){return {t:b.qrs+0.04,
+                             wide:["pvc","vt","bbb","wpw"].indexOf(b.kind)>=0};})
+                           .sort(function(a,b){ return a.t-b.t; })};
   els.round.textContent = (G.roundIdx+1) + " / " + G.total;
   els.flowBtns.hidden = false;
   els.choiceArea.hidden = true;
@@ -1252,7 +1863,7 @@ function startRound(){
   setupActor(key);
   setMood("watch");
   if(G.roundIdx === 0) setStatus("異常な拍が出たら 波形をタップ！", "待つほど判読力が減る");
-  else if(G.mode === "normal" && G.roundIdx === 1) setStatus("正常なら 見送るで通過", "異常な拍を 見送ると 大きく減る");
+  else if(G.mode === "normal" && G.range === "all" && G.roundIdx === 1) setStatus("正常なら 見送るで通過", "異常な拍を 見送ると 大きく減る");
   else setStatus("じーっと見てるよ", "異常な拍が出たら キャラが現れる");
   setDraining(false);
   updateHud();
@@ -1464,7 +2075,7 @@ function catchWave(){
   setStatus(R.mult === 2 ? "即断で止めた！" : "波形を止めた",
             R.mult === 2 ? "正解なら 判読力2倍" : "根拠を見て選んで");
   els.choices.innerHTML = "";
-  shuffle(R.finding.choices).forEach(function(name, i){
+  choiceNames(R.key, G.range).forEach(function(name, i){
     var b = document.createElement("button");
     b.type = "button"; b.className = "choice";
     var k = document.createElement("span"); k.className="key"; k.textContent = (i+1);
@@ -1655,6 +2266,7 @@ function showResult(){
 function goView(name){
   els.viewHome.hidden = name !== "home";
   els.viewGame.hidden = name !== "game";
+  els.viewGuide.hidden = name !== "guide";
   els.viewDex.hidden = name !== "dex";
   els.viewDexDetail.hidden = name !== "dexDetail";
   els.viewTrain.hidden = name !== "train";
@@ -1662,12 +2274,14 @@ function goView(name){
   els.viewRecord.hidden = name !== "record";
   if(name !== "game" && R && R.state === "flow") R.state = "done";
   if(name === "home") renderTitle();
-  if(name === "dex") renderDex(null);
+  if(name === "guide") renderGuide();
+  if(name === "dex"){ renderRangePickers(); renderDex(null); }
   if(name === "train") renderTrain();
   if(name === "record") renderRecord();
   window.scrollTo(0, 0);
 }
 function renderTitle(){
+  renderRangePickers();
   renderDex(null);
   els.titleChars.innerHTML = CHAR_ORDER.map(function(k, i){
     return '<div class="t-char" style="animation-delay:' + (i * 0.07) + 's">' + charSVG(k, false) + "</div>";
@@ -1697,18 +2311,23 @@ function renderRecord(){
   });
 }
 function renderTrain(){
+  renderRangePickers();
   els.stageList.innerHTML = "";
   STAGES.forEach(function(stage){
+    var keys = stageKeys(stage);
     var b = document.createElement("button");
     b.type = "button"; b.className = "stage-card";
+    b.disabled = keys.length < 2;
     b.innerHTML = '<span class="stage-no">段階<b>' + stage.no + "</b></span>"
       + '<span class="m-main"><span class="m-title">' + phrases(stage.title) + "</span>"
-      + '<span class="m-sub">' + phrases(stage.sub) + "</span></span>"
+      + '<span class="m-sub">' + phrases(stage.sub)
+      + (keys.length < 2 ? "　この範囲では出題なし" : "　範囲内 " + keys.length + "所見")
+      + "</span></span>"
       + '<span class="m-arrow" aria-hidden="true">›</span>';
     b.addEventListener("click", function(){ ensureAudio(); startStage(stage); });
     els.stageList.appendChild(b);
   });
-  var weak = weakKeys();
+  var weak = weakKeys(rangeKeys(selectedRange));
   els.weakNames.innerHTML = weak.length
     ? weak.map(function(k){
         return '<span class="weak-chip">' + FINDINGS[k].name + " " + statRate(k) + "%</span>";
@@ -1717,7 +2336,7 @@ function renderTrain(){
   els.weakBtn.disabled = weak.length === 0;
   els.weakBtn.style.opacity = weak.length ? "1" : ".45";
   els.drillGrid.innerHTML = "";
-  CHAR_ORDER.forEach(function(k){
+  rangeKeys(selectedRange).forEach(function(k){
     var rate = statRate(k);
     var b = document.createElement("button");
     b.type = "button"; b.className = "drill-btn";
@@ -1728,10 +2347,12 @@ function renderTrain(){
   });
 }
 els.modeNormal.addEventListener("click", function(){ ensureAudio(); startNormal(); });
+els.modeGuide.addEventListener("click", function(){ goView("guide"); });
 els.modeTrain.addEventListener("click", function(){ goView("train"); });
 els.modeDex.addEventListener("click", function(){ goView("dex"); });
 els.modeRecord.addEventListener("click", function(){ goView("record"); });
 els.gameHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.guideHomeBtn.addEventListener("click", function(){ goView("home"); });
 els.dexHomeBtn.addEventListener("click", function(){ goView("home"); });
 els.dexDetailBackBtn.addEventListener("click", function(){ goView("dex"); });
 els.trainHomeBtn.addEventListener("click", function(){ goView("home"); });
@@ -1740,8 +2361,11 @@ els.resultBackBtn.addEventListener("click", function(){ goView("home"); });
 els.resultDexBtn.addEventListener("click", function(){ goView("dex"); });
 els.resultHomeBtn.addEventListener("click", function(){ goView("home"); });
 els.weakBtn.addEventListener("click", function(){
-  var weak = weakKeys();
+  var weak = weakKeys(rangeKeys(selectedRange));
   if(weak.length){ ensureAudio(); startDrill(weak, 6); }
+});
+window.addEventListener("resize", function(){
+  if(!els.viewGuide.hidden) renderGuide();
 });
 els.homeOhagi.innerHTML = ohagiImg("normal");
 renderDex(null);
