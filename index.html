@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>ドキッと判読</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0a0c;
+  --panel:#17171b;
+  --panel-2:#212127;
+  --ink:#f6f2ee;
+  --ink-2:#bdb4ac;
+  --line:rgba(246,242,238,.15);
+  --red:#ff6a55;
+  --red-solid:#d63a2a;
+  --red-ink:#ffffff;
+  --green:#3dd598;
+  --amber:#f5b921;
+  --paper:#121215;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.45),0 20px 44px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{max-width:880px;margin:0 auto;padding:14px 16px 28px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ph{display:inline-block}
+.balance{text-wrap:balance}
+button:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  button:active{transform:none}
+}
+
+/* HUD */
+.hud{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.hud .score-label{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.08em}
+.hud .score{font-size:34px;font-weight:900;line-height:1.1;transition:color .2s}
+.hud .score.draining{color:var(--red)}
+.drain-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:900;letter-spacing:0;color:var(--ink-2);vertical-align:1px;transition:color .2s,border-color .2s}
+.drain-tag.on{color:var(--red);border-color:var(--red)}
+.hud .stat{font-size:14px;font-weight:700;color:var(--ink-2);padding-bottom:4px;white-space:nowrap}
+.hud .stat b{color:var(--ink);font-size:18px;font-weight:900}
+.hud .spacer{flex:1}
+.sound-btn{
+  min-height:44px;padding:8px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  font-size:13px;font-weight:700;box-shadow:var(--shadow);
+}
+.combo-pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+
+/* strip */
+.strip-card{
+  margin-top:14px;padding:10px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.strip-wrap{position:relative;border-radius:10px;overflow:hidden;background:var(--paper)}
+canvas{display:block;width:100%;height:clamp(200px,34vh,264px);touch-action:manipulation}
+.strip-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:2px 6px 9px;font-size:13px;font-weight:700;color:var(--ink-2);
+  letter-spacing:.04em;white-space:nowrap;
+}
+.strip-meta .conds{display:flex;gap:18px}
+.flash-good{animation:flashGood .5s ease}
+.flash-bad{animation:flashBad .5s ease}
+@keyframes flashGood{0%{box-shadow:0 0 0 4px rgba(14,122,85,.55)}100%{box-shadow:0 0 0 0 rgba(14,122,85,0)}}
+@keyframes flashBad{0%{box-shadow:0 0 0 4px rgba(198,47,34,.55)}100%{box-shadow:0 0 0 0 rgba(198,47,34,0)}}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* status + controls */
+.status{min-height:2em;margin:12px 2px 0;font-size:16px;font-weight:700;text-wrap:balance}
+.status .sub{display:block;font-size:13px;font-weight:500;color:var(--ink-2);text-wrap:balance}
+.controls{margin-top:10px}
+.btn-row{display:flex;gap:12px}
+.btn{
+  min-height:60px;border-radius:16px;border:1px solid transparent;
+  font-size:18px;font-weight:900;padding:12px 18px;box-shadow:var(--shadow);
+}
+.btn-stop{flex:2;background:var(--red-solid);color:var(--red-ink)}
+.btn-pass{flex:1;background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn-pass:disabled{opacity:.45;cursor:default}
+.btn-pass:disabled:active{transform:none}
+.btn-next{width:100%;background:var(--ink);color:#0a0a0c}
+.choice-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.choice-head .q{font-size:17px;font-weight:900;white-space:nowrap}
+.chip{
+  font-size:13px;font-weight:900;padding:3px 12px;border-radius:999px;
+  background:var(--red-solid);color:#fff;white-space:nowrap;
+}
+.chip.calm{background:var(--panel);color:var(--ink-2);border:1px solid var(--line)}
+.choices{display:grid;gap:10px}
+.choice{
+  min-height:58px;text-align:left;border-radius:16px;padding:12px 18px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  font-size:17px;font-weight:700;box-shadow:var(--shadow);text-wrap:balance;line-height:1.45;
+}
+.choice .key{color:var(--ink-2);font-size:13px;font-weight:900;margin-right:10px}
+.choice .abbr{margin-left:9px;font-size:13px;font-weight:900;color:var(--ink-2);letter-spacing:.07em;white-space:nowrap}
+.verdict-en{display:block;margin-top:5px;font-size:14px;font-weight:700;color:var(--ink-2);letter-spacing:.01em;line-height:1.5;text-wrap:balance}
+.feedback{border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.fb-verdict{padding:18px 18px 15px}
+.verdict-label{
+  display:inline-block;padding:2px 12px;border-radius:999px;
+  font-size:13px;font-weight:900;letter-spacing:.06em;border:1.5px solid currentColor;
+}
+.verdict-label.good{color:var(--green)}
+.verdict-label.bad{color:var(--red)}
+.feedback .verdict{margin-top:9px;font-size:28px;font-weight:900;line-height:1.3;text-wrap:balance}
+.fb-why{padding:14px 18px 16px;border-top:1px solid var(--line)}
+.fb-head{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.1em;margin-bottom:7px}
+.why-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.why-list li{position:relative;padding-left:19px;font-size:16px;font-weight:500;line-height:1.5;text-wrap:balance}
+.why-list li::before{
+  content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;border-radius:50%;
+  background:var(--red);
+}
+.why-list li b{font-weight:900}
+.fb-points{
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;
+  padding:14px 18px;border-top:1px solid var(--line);
+}
+.point-cell{background:var(--panel-2);border-radius:14px;padding:10px 8px;text-align:center}
+.point-cell .pk{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.point-cell .pv{margin-top:2px;font-size:21px;font-weight:900;line-height:1.25;white-space:nowrap}
+.point-cell .pv.plus{color:var(--green)}
+.point-cell .pv.minus{color:var(--red)}
+.fb-join{
+  display:flex;align-items:center;gap:15px;
+  padding:14px 18px;border-top:1px solid var(--line);
+}
+.fb-join.new{background:rgba(61,213,152,.13)}
+.fb-join.again{background:rgba(245,185,33,.11)}
+.fb-join.notyet{background:var(--panel-2)}
+.join-char{width:66px;flex:none;text-align:center}
+.join-char svg{width:100%;height:auto;display:block;overflow:visible;animation:charBob .5s ease-in-out infinite alternate}
+.fb-join.notyet .join-char svg{animation:none;opacity:.75}
+.join-text{min-width:0}
+.join-main{font-size:17px;font-weight:900;line-height:1.45;text-wrap:balance}
+.join-sub{margin-top:2px;font-size:13px;font-weight:700;color:var(--ink-2);text-wrap:balance}
+.controls .btn-next{margin-top:12px}
+[hidden]{display:none!important}
+
+/* result */
+.result{margin-top:0;border-radius:20px;padding:22px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+.result h2{margin:0;font-size:22px;font-weight:900;text-wrap:balance}
+.result .final-score{font-size:52px;font-weight:900;line-height:1.15;margin-top:6px}
+.result .final-score small{font-size:16px;color:var(--ink-2);font-weight:700;margin-left:8px}
+.result-grid{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
+.result-grid .cell .k{font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:.06em}
+.result-grid .cell .v{font-size:24px;font-weight:900}
+.review{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.review h3{margin:0 0 8px;font-size:15px;font-weight:900}
+.review ul{margin:0;padding:0;list-style:none}
+.review li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.review li:last-child{border-bottom:none}
+.review b{font-weight:900}
+.review .r-name{display:block;font-size:16px;text-wrap:balance}
+.review .r-en{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.5;text-wrap:balance}
+.review .why-line{display:block;color:var(--ink-2);font-weight:500;padding-left:17px;position:relative;text-wrap:balance}
+.review .why-line::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.review .why-line b{color:var(--ink)}
+.result .btn-next{margin-top:18px}
+
+/* おはぎマン */
+.ohagi-bar{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ohagi{width:72px;height:72px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.ohagi svg{width:100%;height:100%;display:block;overflow:visible}
+.ohagi.mood-joy svg{animation:ohagiJump .55s ease infinite alternate}
+.ohagi.mood-alert svg{animation:ohagiLean .3s ease infinite alternate}
+.ohagi.mood-shock svg{animation:ohagiFall .5s ease forwards}
+.ohagi.mood-think svg{animation:ohagiTilt 1.2s ease-in-out infinite alternate}
+@keyframes ohagiJump{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-9px) scale(.96,1.05)}}
+@keyframes ohagiLean{from{transform:rotate(-4deg) translateX(0)}to{transform:rotate(5deg) translateX(3px)}}
+@keyframes ohagiFall{from{transform:rotate(0)}to{transform:rotate(-16deg) translateY(4px)}}
+@keyframes ohagiTilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.bubble{
+  position:relative;flex:1;min-height:56px;display:flex;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:8px 16px;box-shadow:var(--shadow);
+}
+.bubble::before{
+  content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;
+  background:var(--panel);border-left:1px solid var(--line);border-bottom:1px solid var(--line);
+  transform:translateY(-50%) rotate(45deg);
+}
+.bubble .status{margin:0;min-height:0}
+.dex-count{flex:none;text-align:center;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.35}
+.dex-count b{display:block;font-size:20px;font-weight:900;color:var(--ink)}
+
+/* 所見キャラ 波形のそば */
+.actor{
+  position:absolute;right:12px;bottom:10px;width:72px;text-align:center;
+  pointer-events:none;opacity:0;visibility:hidden;transform:translateY(26px) scale(.55);
+  transform-origin:50% 100%;transition:transform .32s cubic-bezier(.2,1.6,.4,1),opacity .18s ease,visibility .18s;
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.55));z-index:2;
+}
+.actor svg{width:100%;height:auto;display:block;overflow:visible}
+.actor .actor-name{
+  display:inline-block;margin-top:-6px;padding:1px 10px;border-radius:999px;
+  background:rgba(0,0,0,.86);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12px;font-weight:900;white-space:nowrap;
+}
+.actor.active{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.actor.active svg{animation:charBob .5s ease-in-out infinite alternate}
+.actor[data-anim="shake"].active svg{animation:charShake .12s linear infinite}
+.actor[data-anim="stomp"].active svg{animation:charStomp .34s ease-in-out infinite alternate}
+.actor[data-anim="slow"].active svg{animation:charBob 1.4s ease-in-out infinite alternate}
+.actor[data-anim="leap"].active svg{animation:charLeap .45s ease-in-out infinite alternate}
+.actor.revealed .actor-name{background:var(--red-solid);border-color:transparent}
+@keyframes charBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes charShake{0%{transform:translateX(-2.5px) rotate(-2deg)}50%{transform:translateX(2.5px) rotate(2deg)}100%{transform:translateX(-2.5px) rotate(-2deg)}}
+@keyframes charStomp{from{transform:translateY(0) scale(1.04,.94)}to{transform:translateY(-7px) scale(.97,1.04)}}
+@keyframes charLeap{from{transform:translate(0,0) rotate(-4deg)}to{transform:translate(-7px,-11px) rotate(5deg)}}
+
+/* 図鑑 */
+.dex{margin-top:20px}
+.dex-head{display:block}
+.dex-head h2{margin:0;font-size:18px;font-weight:900}
+.dex-head .hint{margin:3px 0 0;font-size:13px;font-weight:700;color:var(--ink-2);text-wrap:balance}
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px;margin-top:12px}
+.dex-slot{
+  border-radius:16px;padding:10px 6px 8px;text-align:center;
+  background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.dex-slot svg{width:56px;height:56px;display:block;margin:0 auto;overflow:visible}
+.dex-slot .d-name{font-size:13px;font-weight:900;line-height:1.3;margin-top:2px}
+.dex-slot .d-trait{font-size:11px;font-weight:700;color:var(--ink-2);line-height:1.4;text-wrap:balance}
+.dex-slot .d-finding{font-size:13px;font-weight:900;line-height:1.45;margin-top:5px;text-wrap:balance}
+.dex-slot .d-en{font-size:11px;font-weight:700;color:var(--ink-2);line-height:1.5;margin-top:2px;text-wrap:balance}
+.dex-slot.locked{opacity:.85}
+.dex-slot.locked .d-name{color:var(--ink-2);letter-spacing:.2em}
+.dex-slot.just{animation:dexPop .7s ease;border-color:var(--green)}
+@keyframes dexPop{0%{transform:scale(.7) rotate(-4deg)}55%{transform:scale(1.14) rotate(3deg)}100%{transform:scale(1)}}
+/* ページ切り替え */
+.view[hidden]{display:none!important}
+.page-head{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.page-head h2{margin:0;font-size:22px;font-weight:900;text-wrap:balance}
+.page-head .spacer{flex:1}
+.back-btn{
+  min-height:44px;padding:8px 16px;border-radius:999px;flex:none;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  font-size:13px;font-weight:900;box-shadow:var(--shadow);
+}
+.lead{margin:0;color:var(--ink-2);font-size:14px;font-weight:700;text-wrap:balance;line-height:1.7}
+
+/* タイトル */
+.title-page{padding-top:18px;text-align:center}
+.title-ohagi{width:92px;height:92px;margin:0 auto}
+.title-name{margin:10px 0 0;font-size:clamp(44px,11vw,72px);font-weight:900;line-height:1.15;letter-spacing:.02em;text-wrap:balance}
+.title-sub{margin:10px 0 0;font-size:15px;font-weight:900;letter-spacing:.34em;color:var(--ink-2)}
+.title-chars{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px;margin:26px auto 4px;max-width:640px}
+.title-chars .t-char{width:64px;flex:none}
+.title-chars .t-char svg{width:100%;height:auto;display:block;overflow:visible;animation:charBob .6s ease-in-out infinite alternate}
+.title-actions{display:grid;gap:12px;max-width:440px;margin:26px auto 0}
+.title-start{min-height:68px;font-size:22px}
+.title-sub-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.title-link{
+  min-height:56px;border-radius:16px;padding:10px 6px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  font-size:16px;font-weight:900;box-shadow:var(--shadow);line-height:1.35;
+}
+.title-link small{display:block;font-size:11px;font-weight:700;color:var(--ink-2)}
+.page-tag{
+  flex:none;padding:3px 12px;border-radius:999px;border:1px solid var(--line);
+  font-size:12px;font-weight:900;color:var(--ink-2);letter-spacing:.08em;white-space:nowrap;
+}
+.game-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.game-top .page-tag{color:var(--red);border-color:var(--red)}
+.result-ohagi{display:flex;align-items:center;gap:12px;margin-top:14px}
+.mode-list{display:grid;gap:12px;margin-top:16px}
+.mode-card{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  padding:18px;border-radius:20px;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.mode-card.primary{background:var(--red-solid);border-color:transparent;color:#fff}
+.mode-card .m-main{flex:1;min-width:0}
+.mode-card .m-title{display:block;font-size:20px;font-weight:900;line-height:1.4;text-wrap:balance}
+.mode-card .m-sub{display:block;margin-top:3px;font-size:13px;font-weight:700;opacity:.82;text-wrap:balance;line-height:1.6}
+.mode-card .m-arrow{flex:none;font-size:22px;font-weight:900;opacity:.75}
+.mode-card .m-badge{
+  flex:none;min-width:64px;text-align:center;padding:8px 6px;border-radius:14px;
+  background:var(--panel-2);font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.4;
+}
+.mode-card .m-badge b{display:block;font-size:19px;font-weight:900;color:var(--ink)}
+.home-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px;
+}
+.home-stats .point-cell{padding:14px 8px}
+
+/* 図鑑ページ */
+.dex-slot{cursor:pointer;color:var(--ink);font:inherit;width:100%}
+.dex-slot .d-rate{font-size:11px;font-weight:900;color:var(--green);margin-top:2px}
+.dex-detail{margin-top:0;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.dex-detail[hidden]{display:none!important}
+.dd-head{display:flex;align-items:center;gap:16px;padding:18px}
+.dd-char{width:84px;flex:none;text-align:center}
+.dd-char svg{width:100%;height:auto;display:block;overflow:visible}
+.dd-title{min-width:0}
+.dd-char-name{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--red-solid);color:#fff;font-size:13px;font-weight:900}
+.dd-char-name.locked{background:var(--panel-2);color:var(--ink-2)}
+.dd-title h3{margin:8px 0 0;font-size:24px;font-weight:900;line-height:1.35;text-wrap:balance}
+.dd-title p{margin:4px 0 0;color:var(--ink-2);font-size:14px;font-weight:700;text-wrap:balance;line-height:1.65}
+.dd-title .dd-en{margin-top:5px;font-size:13px;line-height:1.55;letter-spacing:.01em}
+.dd-strip{margin:0 14px}
+.dd-strip canvas{height:190px}
+.dd-sec{padding:15px 18px 17px;border-top:1px solid var(--line)}
+.dd-sec:first-of-type{border-top:none}
+.dd-sec .fb-head{margin-bottom:8px}
+.dd-actions{display:grid;gap:10px;padding:0 18px 18px}
+.btn-sub{width:100%;background:var(--panel-2);color:var(--ink);border-color:var(--line)}
+.join-dex-btn{
+  margin-top:8px;min-height:40px;padding:6px 16px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);
+  font-size:13px;font-weight:900;
+}
+
+/* 特訓ページ */
+.train-sec{margin-top:22px}
+.train-sec>h3{margin:0;font-size:18px;font-weight:900}
+.train-sec .lead{margin-top:4px}
+.stage-list{display:grid;gap:12px;margin-top:12px}
+.stage-card{
+  display:flex;align-items:center;gap:16px;width:100%;text-align:left;
+  padding:16px 18px;border-radius:20px;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.stage-no{
+  flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  background:var(--panel-2);font-size:12px;font-weight:900;color:var(--ink-2);line-height:1.25;text-align:center;
+}
+.stage-no b{display:block;font-size:20px;color:var(--ink)}
+.stage-card .m-main{flex:1;min-width:0}
+.stage-card .m-title{display:block;font-size:18px;font-weight:900;line-height:1.4;text-wrap:balance}
+.stage-card .m-sub{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--ink-2);text-wrap:balance;line-height:1.65}
+.weak-card{
+  margin-top:12px;padding:18px;border-radius:20px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.weak-names{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.weak-chip{padding:5px 13px;border-radius:999px;background:rgba(255,106,85,.16);color:var(--red);font-size:13px;font-weight:900}
+.weak-chip.none{background:var(--panel-2);color:var(--ink-2)}
+.drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.drill-btn{
+  min-height:56px;padding:10px 14px;border-radius:16px;text-align:left;
+  background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  font-size:15px;font-weight:900;box-shadow:var(--shadow);text-wrap:balance;line-height:1.45;
+}
+.drill-btn small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--ink-2)}
+.stat-list{margin-top:12px;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.stat-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 58px;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.stat-row:first-child{border-top:none}
+.stat-row .s-name{font-size:15px;font-weight:900;text-wrap:balance;line-height:1.45}
+.stat-row .s-count{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:1px}
+.stat-bar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden}
+.stat-bar i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.stat-bar i.low{background:var(--red)}
+.stat-bar i.mid{background:var(--amber)}
+.stat-rate{text-align:right;font-size:17px;font-weight:900;white-space:nowrap}
+.stat-rate.none{color:var(--ink-2);font-size:13px}
+.result-actions{display:grid;gap:10px;margin-top:18px}
+.result-actions .btn-next{margin-top:0}
+.review .drill-link{
+  margin-top:7px;min-height:38px;padding:5px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel-2);color:var(--ink);
+  font-size:12px;font-weight:900;
+}
+@media (max-width:560px){
+  .hud{gap:7px;flex-wrap:nowrap}
+  .hud .score-label{white-space:nowrap}
+  .drain-tag{margin-left:4px;padding:1px 6px}
+  .hud .score{font-size:25px}
+  .hud .stat{font-size:11px}
+  .hud .stat b{font-size:13px}
+  .sound-btn{min-height:38px;padding:6px 8px;font-size:11px;white-space:nowrap}
+  .ohagi{width:58px;height:58px}
+  .actor{width:62px;right:8px}
+  .join-char{width:58px}
+  .feedback .verdict{font-size:25px}
+  .fb-points{gap:8px;padding:12px 14px}
+  .point-cell .pv{font-size:19px}
+  .dex-grid{grid-template-columns:repeat(2,1fr)}
+  .title-chars .t-char{width:56px}
+  .title-ohagi{width:78px;height:78px}
+  .mode-card{padding:16px;gap:12px}
+  .mode-card .m-title{font-size:19px}
+  .mode-card .m-badge{min-width:56px}
+  .dd-char{width:68px}
+  .dd-title h3{font-size:21px}
+  .stat-row{grid-template-columns:minmax(0,1fr) 64px 52px;gap:9px;padding:11px 13px}
+  .drill-grid{grid-template-columns:1fr 1fr}
+  .home-stats{gap:8px}
+  .home-stats .point-cell .pv{font-size:16px}
+}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;color:var(--ink-2);font-size:13px;font-weight:500;line-height:1.9;text-wrap:balance}
+footer a{color:var(--red);text-underline-offset:3px;word-break:break-all}
+footer .src{display:block}
+footer .url{display:block;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="view title-page" id="viewHome" aria-label="タイトル">
+    <div class="ohagi title-ohagi" id="homeOhagi" role="img" aria-label="おはぎマン"></div>
+    <h1 class="title-name">ドキッと判読</h1>
+    <p class="title-sub">止めて　当てて　集める</p>
+    <div class="title-chars" id="titleChars" aria-hidden="true"></div>
+    <div class="title-actions">
+      <button class="btn btn-stop title-start" id="modeNormal" type="button">はじめる</button>
+      <div class="title-sub-actions">
+        <button class="title-link" id="modeDex" type="button">図鑑<small id="homeDexCount">0 / 9</small></button>
+        <button class="title-link" id="modeTrain" type="button">特訓</button>
+        <button class="title-link" id="modeRecord" type="button">記録</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="viewGame" aria-label="判読" hidden>
+  <div class="game-top">
+    <button class="back-btn" id="gameHomeBtn" type="button">← タイトル</button>
+    <span class="page-tag">判読</span>
+  </div>
+  <div class="hud" aria-label="スコア表示">
+    <div>
+      <div class="score-label">判読力<span class="drain-tag" id="drainTag">−6/秒</span></div>
+      <div class="score" id="score">1,000</div>
+    </div>
+    <div class="stat" id="comboStat">コンボ <b id="combo">0</b></div>
+    <div class="stat">ラウンド <b id="round">1 / 10</b></div>
+    <div class="spacer"></div>
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">音 ON</button>
+  </div>
+
+  <div class="ohagi-bar">
+    <div class="ohagi" id="ohagi" role="img" aria-label="おはぎマン"></div>
+    <div class="bubble"><p class="status" id="status" aria-live="polite"></p></div>
+    <div class="dex-count">図鑑<b id="dexCount">0 / 9</b></div>
+  </div>
+
+  <div class="strip-card" id="stripCard">
+    <div class="strip-meta" aria-hidden="true">
+      <span>II誘導</span>
+      <span class="conds"><span>25mm/秒</span><span>10mm/mV</span></span>
+    </div>
+    <div class="strip-wrap">
+      <canvas id="strip" role="img" aria-label="流れる心電図波形 異常な拍に気づいたらタップして止める"></canvas>
+      <div class="actor" id="actor" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="btn-row" id="flowBtns">
+      <button class="btn btn-stop" id="stopBtn" type="button">波形を止める</button>
+      <button class="btn btn-pass" id="passBtn" type="button">見送る</button>
+    </div>
+
+    <div id="choiceArea" hidden>
+      <div class="choice-head">
+        <span class="q">所見を選んで</span>
+        <span class="chip" id="multChip">即断ボーナス 2倍</span>
+      </div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div id="feedbackArea" hidden>
+      <div class="feedback">
+        <div class="fb-verdict">
+          <span class="verdict-label" id="verdictLabel"></span>
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <div class="fb-why">
+          <div class="fb-head">根拠</div>
+          <ul class="why-list" id="why"></ul>
+        </div>
+        <div class="fb-points" id="points"></div>
+        <div class="fb-join" id="joinBanner"></div>
+      </div>
+      <button class="btn btn-next" id="nextBtn" type="button">次の拍へ</button>
+    </div>
+  </div>
+
+  </section>
+
+  <section class="view" id="viewResult" aria-label="結果" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="resultBackBtn" type="button">← タイトル</button>
+      <span class="page-tag">結果</span>
+    </div>
+    <section class="result" id="result" aria-label="結果の内訳">
+    <h2 id="resultTitle">結果</h2>
+    <div class="final-score"><span id="finalScore">0</span><small>判読力</small></div>
+    <div class="result-grid">
+      <div class="cell"><div class="k">正解</div><div class="v" id="finalCorrect">0 / 10</div></div>
+      <div class="cell"><div class="k">最大コンボ</div><div class="v" id="finalCombo">0</div></div>
+      <div class="cell"><div class="k">図鑑</div><div class="v" id="finalDex">0 / 9</div></div>
+    </div>
+    <div class="review" id="reviewBox">
+      <h3>見直す所見</h3>
+      <ul id="reviewList"></ul>
+    </div>
+    <div class="result-actions">
+      <button class="btn btn-next" id="againBtn" type="button">もう一回</button>
+      <button class="btn btn-sub" id="resultDexBtn" type="button">図鑑を見る</button>
+      <button class="btn btn-sub" id="resultHomeBtn" type="button">タイトルへ</button>
+    </div>
+    </section>
+    <div class="result-ohagi">
+      <div class="ohagi" id="resultOhagi" role="img" aria-label="おはぎマン"></div>
+      <div class="bubble"><p class="status" id="resultStatus"></p></div>
+    </div>
+  </section>
+
+  <section class="view" id="viewDex" aria-label="所見キャラ図鑑" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="dexHomeBtn" type="button">← タイトル</button>
+      <h2>図鑑</h2>
+      <div class="spacer"></div>
+      <span class="page-tag">図鑑</span>
+    </div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </section>
+
+  <section class="view" id="viewDexDetail" aria-label="図鑑の詳細" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="dexDetailBackBtn" type="button">← 図鑑</button>
+      <div class="spacer"></div>
+      <span class="page-tag">図鑑の詳細</span>
+    </div>
+    <article class="dex-detail" id="dexDetail" aria-label="所見の解説"></article>
+  </section>
+
+  <section class="view" id="viewTrain" aria-label="段階練習と特訓" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="trainHomeBtn" type="button">← タイトル</button>
+      <h2>特訓</h2>
+      <div class="spacer"></div>
+      <span class="page-tag">特訓</span>
+    </div>
+
+    <div class="train-sec">
+      <h3>段階練習</h3>
+      <p class="lead"><span class="ph">近い所見をまとめて</span><span class="ph">6ラウンド練習する</span></p>
+      <div class="stage-list" id="stageList"></div>
+    </div>
+
+    <div class="train-sec">
+      <h3>苦手だけ特訓</h3>
+      <p class="lead"><span class="ph">正解率が低い所見を</span><span class="ph">6ラウンド繰り返す</span></p>
+      <div class="weak-card">
+        <div class="fb-head">今の苦手</div>
+        <div class="weak-names" id="weakNames"></div>
+        <button class="btn btn-next" id="weakBtn" type="button">苦手だけ特訓する</button>
+      </div>
+    </div>
+
+    <div class="train-sec">
+      <h3>所見を選んで特訓</h3>
+      <p class="lead"><span class="ph">1つの所見を</span><span class="ph">5ラウンド繰り返す</span></p>
+      <div class="drill-grid" id="drillGrid"></div>
+    </div>
+
+  </section>
+
+  <section class="view" id="viewRecord" aria-label="記録" hidden>
+    <div class="page-head">
+      <button class="back-btn" id="recordHomeBtn" type="button">← タイトル</button>
+      <h2>記録</h2>
+      <div class="spacer"></div>
+      <span class="page-tag">記録</span>
+    </div>
+    <div class="home-stats">
+      <div class="point-cell"><div class="pk">正解率</div><div class="pv" id="homeRate">まだ記録なし</div></div>
+      <div class="point-cell"><div class="pk">答えた拍</div><div class="pv" id="homeTries">0回</div></div>
+      <div class="point-cell"><div class="pk">図鑑</div><div class="pv" id="recordDex">0 / 9</div></div>
+    </div>
+    <div class="train-sec">
+      <h3>所見ごとの正解率</h3>
+      <p class="lead"><span class="ph">開いている間だけ</span><span class="ph">ここに残る</span></p>
+      <div class="stat-list" id="statList"></div>
+    </div>
+
+  <footer>
+    <span class="src"><span class="ph">1マス 0.04秒</span>　<span class="ph">PQ時間 3〜5マスが目安</span></span>
+    <span class="src"><span class="ph">幅広QRSは</span><span class="ph">3マス以上が目安</span></span>
+    <span class="src"><span class="ph">波形は学習用の模式図</span>　<span class="ph">実測波形ではない</span></span>
+    <span class="src"><span class="ph">診療判断には使わない</span></span>
+    <span class="src">出典　<a href="https://kotobank.jp/word/%E5%BF%83%E9%9B%BB%E5%9B%B3-82292" target="_blank" rel="noopener">コトバンク 心電図</a><span class="url">https://kotobank.jp/word/%E5%BF%83%E9%9B%BB%E5%9B%B3-82292</span></span>
+    <span class="src">出典　<a href="https://media.nurse-senka.com/articles/categories/cardiovascular-department/000000845/" target="_blank" rel="noopener">ナース専科 心電図の基礎知識と基準値</a><span class="url">https://media.nurse-senka.com/articles/categories/cardiovascular-department/000000845/</span></span>
+    <span class="src">出典　<a href="https://new.jhrs.or.jp/recognition/kentei-05/" target="_blank" rel="noopener">日本不整脈心電学会 心電図検定の案内</a><span class="url">https://new.jhrs.or.jp/recognition/kentei-05/</span></span>
+  </footer>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   ドキッと判読 試作
+   波形は実寸スケールで生成する
+   25mm/秒 10mm/mV 1マス=1mm=0.04秒
+   正常拍 PQ時間0.16秒(4マス) QRS幅0.08秒(2マス) RR0.80秒(75/分)
+   幅広QRS 0.16秒(4マス) 1度房室ブロック PQ時間0.32秒(8マス)
+   同じ所見の拍は毎回まったく同じ形で描く
+   判読力1000から始まり 判断を待つほど減る
+   ============================================================ */
+
+var VISIBLE_SEC = 3.6;          /* 画面に見える時間 90mm分 */
+var OBSERVE_UNTIL = 4.4;        /* 見送るが押せるようになる時刻 */
+var TOTAL_ROUNDS = 10;
+var START_SCORE = 1000;         /* 判読力 待つほどここから減る */
+var DRAIN_PER_SEC = 6;          /* 判断を待つ間の減点 */
+var FALSE_ALARM_PENALTY = 50;
+var WRONG_PENALTY = 80;
+var MISS_PENALTY = 150;
+
+/* ---------- 波形の部品 振幅はmm 時間は秒 ---------- */
+function halfSine(x, dur, amp, skew){
+  if(x < 0 || x > dur) return 0;
+  var u = Math.pow(x / dur, skew || 1);
+  return amp * Math.sin(Math.PI * u);
+}
+function polyline(x, pts){
+  if(x < pts[0][0] || x > pts[pts.length-1][0]) return 0;
+  for(var i=1;i<pts.length;i++){
+    if(x <= pts[i][0]){
+      var t0=pts[i-1][0], v0=pts[i-1][1], t1=pts[i][0], v1=pts[i][1];
+      return v0 + (v1-v0) * (x-t0)/(t1-t0);
+    }
+  }
+  return 0;
+}
+function smoothline(x, pts){
+  if(x < pts[0][0] || x > pts[pts.length-1][0]) return 0;
+  for(var i=1;i<pts.length;i++){
+    if(x <= pts[i][0]){
+      var t0=pts[i-1][0], v0=pts[i-1][1], t1=pts[i][0], v1=pts[i][1];
+      var u=(x-t0)/(t1-t0), s=u*u*(3-2*u);
+      return v0 + (v1-v0)*s;
+    }
+  }
+  return 0;
+}
+/* 幅の狭いQRS 幅0.08秒=2マス 小さいQ波 R波10mm S波 */
+var QRS_NARROW = [[0,0],[0.015,-0.8],[0.04,10],[0.065,-2],[0.08,0]];
+/* 幅の広いQRS 幅0.16秒=4マス なだらかな山 */
+var QRS_WIDE   = [[0,0],[0.03,3.5],[0.07,11],[0.11,5.5],[0.16,0]];
+
+/* 拍の種類
+   normal : P波あり PQ0.16 QRS幅0.08 T波あり
+   pac    : 早いP波 PQ0.12 QRS幅0.08
+   pvc    : 先行P波なし QRS幅0.16 逆向きT波
+   vt     : 先行P波なし QRS幅0.16 逆向きT波
+   af     : P波なし QRS幅0.08
+   avb1   : P波あり PQ0.32 QRS幅0.08
+   wenck  : PQが延びる拍 qrs=null は脱落したP波
+   tachy  : P波あり PQ0.16 QRS幅0.08 QT短め
+   brady  : normalと同じ形 */
+function beatVoltage(beat, t){
+  var v = 0;
+  if(beat.p !== null && beat.p !== undefined){
+    var px = t - beat.p;
+    if(beat.kind === "pac") v += Math.pow(Math.max(0,halfSine(px,0.08,1,1)),1.4) * 2.2;
+    else v += halfSine(px, 0.10, 1.5, 1);           /* P波 幅2.5マス 高さ1.5mm */
+  }
+  if(beat.qrs === null || beat.qrs === undefined) return v;
+  var x = t - beat.qrs;
+  if(beat.kind === "pvc" || beat.kind === "vt"){
+    v += smoothline(x, QRS_WIDE);
+    v += halfSine(x - 0.20, 0.20, -4, 0.9);         /* QRSと逆向きのT波 */
+  }else{
+    v += polyline(x, QRS_NARROW);
+    if(beat.kind === "tachy") v += halfSine(x - 0.14, 0.16, 3, 0.85);
+    else v += halfSine(x - 0.18, 0.20, 3, 0.85);    /* T波 高さ3mm QT約0.38秒 */
+  }
+  return v;
+}
+function voltageAt(beats, t){
+  var v = 0;
+  for(var i=0;i<beats.length;i++){
+    var b = beats[i];
+    var start = (b.p !== null && b.p !== undefined) ? b.p : b.qrs;
+    if(start === null || start === undefined) continue;
+    if(t < start - 0.05 || t > (b.qrs || start) + 0.75) continue;
+    v += beatVoltage(b, t);
+  }
+  return v;
+}
+
+/* ---------- ラウンドの組み立て ---------- */
+function N(qrs){ return {kind:"normal", p:qrs-0.16, qrs:qrs}; }
+function shuffle(a){
+  a = a.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+var FINDINGS = {
+  pvc: {
+    name:"心室期外収縮",
+    en:"Premature Ventricular Contraction (PVC)", abbr:"PVC",
+    choices:["心室期外収縮","心房期外収縮","正常洞調律"],
+    why:["先行するP波がない","<b>QRS幅は4マス</b>","拍が早く出ている","T波はQRSと逆向き"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),N(2.5),
+        {kind:"pvc", p:null, qrs:2.98},              /* 連結期0.48秒の早期拍 */
+        N(4.1),N(4.9),N(5.7),N(6.5),N(7.3)];         /* 代償性休止 連結期+休止=RRの2倍 */
+      return {beats:beats, eventStart:2.98, detect:2.98, deadline:2.98+3.4,
+              hl:{t0:2.98,t1:3.14,label:"QRS幅 4マス"}};
+    }
+  },
+  pac: {
+    name:"心房期外収縮",
+    en:"Premature Atrial Contraction (PAC)", abbr:"PAC",
+    choices:["心房期外収縮","心室期外収縮","洞性不整脈"],
+    why:["P波が早く出ている","<b>QRS幅は狭い</b>","休止は代償性にならない"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),N(2.5),
+        {kind:"pac", p:2.90, qrs:3.02},              /* 早いP波 PQ0.12秒 */
+        N(3.94),N(4.74),N(5.54),N(6.34),N(7.14)];    /* 不完全な代償性休止 */
+      return {beats:beats, eventStart:2.90, detect:2.90, deadline:2.90+3.4,
+              hl:{t0:2.90,t1:3.10,label:"早いP波と幅の狭いQRS"}};
+    }
+  },
+  normal: {
+    name:"正常洞調律",
+    en:"Normal Sinus Rhythm (NSR)", abbr:"NSR",
+    choices:["正常洞調律","洞性頻脈","1度房室ブロック"],
+    why:["<b>PQ時間は4マス</b>","RR間隔は20マス","間隔が規則正しい"],
+    build:function(){
+      var beats=[]; for(var i=0;i<10;i++) beats.push(N(0.9+i*0.8));
+      return {beats:beats, normal:true, eventStart:Infinity, detect:Infinity, deadline:8.0,
+              hl:{t0:2.34,t1:2.50,label:"PQ時間 4マス"}};
+    }
+  },
+  tachy: {
+    name:"洞性頻脈",
+    en:"Sinus Tachycardia", abbr:"",
+    choices:["洞性頻脈","心房粗動","心室頻拍"],
+    why:["P波のあとにQRSが続く","QRS幅は狭い","<b>RR間隔は12マス</b>","心拍数は125/分"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<9;i++){ var q=2.18+i*0.48; beats.push({kind:"tachy",p:q-0.16,qrs:q}); }
+      return {beats:beats, eventStart:2.18, detect:3.14, deadline:3.14+5,
+              hl:{t0:2.66,t1:3.14,label:"RR間隔 12マス"}};
+    }
+  },
+  brady: {
+    name:"洞性徐脈",
+    en:"Sinus Bradycardia", abbr:"",
+    choices:["洞性徐脈","房室ブロック","洞停止"],
+    why:["P波のあとにQRSが続く","QRS幅は狭い","<b>RR間隔は30マス</b>","心拍数は50/分"],
+    build:function(){
+      var beats=[N(0.9),N(1.7),N(2.9),N(4.1),N(5.3),N(6.5),N(7.7),N(8.9)];
+      return {beats:beats, eventStart:2.9, detect:4.1, deadline:4.1+5,
+              hl:{t0:2.9,t1:4.1,label:"RR間隔 30マス"}};
+    }
+  },
+  af: {
+    name:"心房細動",
+    en:"Atrial Fibrillation (AF)", abbr:"AF",
+    choices:["心房細動","心房粗動","洞性不整脈"],
+    why:["明らかなP波がない","<b>RR間隔が不規則</b>","QRS幅は狭い"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      var rr=[0.64,0.84,0.52,1.00,0.64,0.84,0.56,0.92];
+      var q=1.7;
+      for(var i=0;i<rr.length;i++){ q+=rr[i]; beats.push({kind:"af",p:null,qrs:q}); }
+      return {beats:beats, eventStart:2.34, detect:3.70, deadline:3.70+5,
+              hl:{t0:2.34,t1:4.70,label:"P波なし RR不整"}};
+    }
+  },
+  avb1: {
+    name:"1度房室ブロック",
+    en:"First-degree AV Block", abbr:"",
+    choices:["1度房室ブロック","2度房室ブロック","正常洞調律"],
+    why:["<b>PQ時間は8マス</b>","すべてのP波が伝わる","QRSは毎回出る"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<7;i++){ var q=2.5+i*0.8; beats.push({kind:"avb1",p:q-0.32,qrs:q}); }
+      return {beats:beats, eventStart:2.18, detect:2.5, deadline:2.5+5,
+              hl:{t0:2.18,t1:2.50,label:"PQ時間 8マス"}};
+    }
+  },
+  wenck: {
+    name:"2度房室ブロック Wenckebach型",
+    en:"Second-degree AV Block, Mobitz Type I (Wenckebach)", abbr:"",
+    choices:["2度房室ブロック Wenckebach型","1度房室ブロック","洞停止"],
+    why:["<b>PQ時間が延びていく</b>","4マスから6マスへ","次は8マスへ","P波のあとでQRSが1拍脱落する"],
+    build:function(){
+      var beats=[N(0.9),
+        {kind:"wenck",p:1.54,qrs:1.70},              /* PQ0.16秒 4マス */
+        {kind:"wenck",p:2.34,qrs:2.58},              /* PQ0.24秒 6マス */
+        {kind:"wenck",p:3.14,qrs:3.46},              /* PQ0.32秒 8マス */
+        {kind:"wenck",p:3.94,qrs:null},              /* 脱落したP波 PP間隔は一定 */
+        {kind:"wenck",p:4.74,qrs:4.90},
+        {kind:"wenck",p:5.54,qrs:5.78},
+        {kind:"wenck",p:6.34,qrs:6.66},
+        {kind:"wenck",p:7.14,qrs:null},
+        {kind:"wenck",p:7.94,qrs:8.10}];
+      return {beats:beats, eventStart:1.54, detect:4.26, deadline:4.26+4.5,
+              hl:{t0:3.94,t1:4.04,label:"P波のあとにQRSなし"}};
+    }
+  },
+  vt: {
+    name:"心室頻拍",
+    en:"Ventricular Tachycardia (VT)", abbr:"VT",
+    choices:["心室頻拍","上室頻拍の変行伝導","心房細動"],
+    why:["<b>QRS幅は4マス</b>","RR間隔は10マス","心拍数は150/分","規則正しく続く"],
+    build:function(){
+      var beats=[N(0.9),N(1.7)];
+      for(var i=0;i<14;i++) beats.push({kind:"vt",p:null,qrs:2.1+i*0.4});
+      return {beats:beats, eventStart:2.1, detect:2.9, deadline:2.9+5,
+              hl:{t0:2.1,t1:2.9,label:"幅広QRSが規則正しく続く"}};
+    }
+  }
+};
+
+function makePlan(){
+  var plan = ["pvc","normal"];
+  plan = plan.concat(shuffle(["tachy","brady","af","avb1"]));
+  plan.push(Math.random() < 0.5 ? "pac" : "pvc");
+  plan.push("wenck");
+  plan.push("vt");
+  plan.push(shuffle(["af","vt","wenck","pvc"])[0]);
+  return plan;
+}
+
+/* ---------- 所見キャラ ----------
+   櫻井式 一言で特性を言えるまで尖らせ シルエットで立つ
+   ご褒美は仲間入り 正解すると図鑑に仲間入りする
+   表情と動きは大げさに */
+var CHAR_ORDER = ["pvc","pac","normal","tachy","brady","af","avb1","wenck","vt"];
+var CHARACTERS = {
+  pvc:   {name:"ピョン",   trait:"早く飛び出す",       color:"#e0523f", accent:"#f5b921", anim:"leap"},
+  pac:   {name:"ピコ",     trait:"早い合図を出す",     color:"#14919b", accent:"#f5b921", anim:"bob"},
+  normal:{name:"ドン",     trait:"同じ間隔で刻む",     color:"#0e7a55", accent:"#f2e3c9", anim:"bob"},
+  tachy: {name:"ハヤテ",   trait:"速く刻み続ける",     color:"#2f6fd0", accent:"#ffffff", anim:"leap"},
+  brady: {name:"ユル",     trait:"間をたっぷり取る",   color:"#7a9a4e", accent:"#cfe0ae", anim:"slow"},
+  af:    {name:"フルエ",   trait:"震えてばらつく",     color:"#8b5cc7", accent:"#d9c6f5", anim:"shake"},
+  avb1:  {name:"文太",     trait:"伝言がいつも遅れる", color:"#d98a2b", accent:"#fff3dd", anim:"slow"},
+  wenck: {name:"文次",     trait:"だんだん遅れて落とす", color:"#c25e7e", accent:"#ffe3ec", anim:"bob"},
+  vt:    {name:"ドン太",   trait:"幅広く連打する",     color:"#a51f2d", accent:"#f5b921", anim:"stomp"}
+};
+function face(x1, x2, y, eye, wide){
+  var m = wide
+    ? '<ellipse cx="' + ((x1+x2)/2) + '" cy="' + (y+11) + '" rx="6" ry="7" fill="' + eye + '"/>'
+    : '<path d="M' + (x1+4) + ' ' + (y+9) + ' Q' + ((x1+x2)/2) + ' ' + (y+16) + ' ' + (x2-4) + ' ' + (y+9) + '" fill="none" stroke="' + eye + '" stroke-width="3" stroke-linecap="round"/>';
+  return '<circle cx="' + x1 + '" cy="' + y + '" r="3.6" fill="' + eye + '"/>'
+       + '<circle cx="' + x2 + '" cy="' + y + '" r="3.6" fill="' + eye + '"/>' + m;
+}
+function charSVG(key, sil){
+  var ch = CHARACTERS[key];
+  var c = sil ? "#45454e" : ch.color;
+  var a = sil ? "#45454e" : ch.accent;
+  var eye = sil ? "#ffffff" : "#2a2220";
+  var s = "";
+  if(key === "pvc"){
+    s = '<polygon points="58,2 40,30 52,30 38,52 68,24 55,24" fill="' + a + '"/>'
+      + '<path d="M30 88 L44 72 M62 90 L58 72" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<ellipse cx="52" cy="58" rx="24" ry="22" fill="' + c + '" transform="rotate(-14 52 58)"/>'
+      + '<path d="M72 50 L90 38 M74 64 L92 66" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'
+      + face(46, 62, 54, eye, true);
+  }else if(key === "pac"){
+    s = '<path d="M66 62 L66 14" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/>'
+      + '<polygon points="66,12 94,20 66,30" fill="' + a + '"/>'
+      + '<path d="M34 90 L40 76 M58 90 L54 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<circle cx="46" cy="60" r="21" fill="' + c + '"/>'
+      + '<path d="M62 56 L70 44 M28 62 L14 54" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(39, 54, 57, eye, true);
+  }else if(key === "normal"){
+    s = '<polygon points="50,6 34,34 66,34" fill="' + a + '"/>'
+      + '<path d="M50 30 L62 12" stroke="' + c + '" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="63" cy="11" r="4" fill="' + c + '"/>'
+      + '<path d="M24 52 L8 36 M76 52 L92 36" stroke="' + c + '" stroke-width="6" stroke-linecap="round"/>'
+      + '<rect x="26" y="36" width="48" height="46" rx="14" fill="' + c + '"/>'
+      + '<path d="M26 52 L74 52 M26 68 L74 68" stroke="' + a + '" stroke-width="5"/>'
+      + '<path d="M38 90 L40 82 M62 90 L60 82" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(42, 58, 58, sil ? eye : "#ffffff", false);
+  }else if(key === "tachy"){
+    s = '<path d="M4 38 L26 38 M0 54 L22 54 M6 70 L26 70" stroke="' + a + '" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M44 88 L58 72 M70 90 L62 72" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<ellipse cx="58" cy="56" rx="26" ry="21" fill="' + c + '" transform="rotate(-10 58 56)"/>'
+      + '<path d="M36 42 Q58 30 82 40 L80 50 Q58 41 38 52 Z" fill="' + a + '"/>'
+      + '<path d="M78 58 L94 48 M40 64 L26 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + face(56, 72, 56, sil ? eye : "#ffffff", true);
+  }else if(key === "brady"){
+    s = '<path d="M14 76 Q14 34 48 32 Q80 34 82 76 Z" fill="' + c + '"/>'
+      + '<circle cx="36" cy="54" r="9" fill="' + a + '"/><circle cx="60" cy="48" r="7" fill="' + a + '"/><circle cx="58" cy="66" r="6" fill="' + a + '"/>'
+      + '<circle cx="88" cy="62" r="11" fill="' + (sil ? c : "#cfe0ae") + '"/>'
+      + '<path d="M24 84 L24 76 M66 84 L66 76" stroke="' + c + '" stroke-width="9" stroke-linecap="round"/>'
+      + '<path d="M82 58 Q86 55 90 58" fill="none" stroke="' + eye + '" stroke-width="3" stroke-linecap="round"/>'
+      + '<path d="M84 68 Q88 71 92 68" fill="none" stroke="' + eye + '" stroke-width="3" stroke-linecap="round"/>';
+  }else if(key === "af"){
+    s = '<path d="M50 16 Q60 8 66 20 Q80 16 80 32 Q94 38 86 50 Q96 62 84 68 Q88 84 72 82 Q68 96 54 88 Q42 98 34 86 Q18 88 20 72 Q6 64 16 52 Q6 40 20 34 Q18 18 34 22 Q40 10 50 16 Z" fill="' + c + '"/>'
+      + '<circle cx="38" cy="40" r="6" fill="' + a + '"/><circle cx="66" cy="66" r="7" fill="' + a + '"/>'
+      + '<path d="M8 24 Q4 34 8 44 M92 24 Q96 34 92 44" fill="none" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/>'
+      + face(42, 60, 52, sil ? eye : "#ffffff", true);
+  }else if(key === "avb1"){
+    s = '<path d="M34 44 Q10 40 4 56 Q16 58 22 66 Q30 56 38 56 Z" fill="' + a + '"/>'
+      + '<path d="M38 90 L42 76 M62 90 L58 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<circle cx="52" cy="56" r="24" fill="' + c + '"/>'
+      + '<path d="M28 44 Q52 24 76 44 L76 50 L28 50 Z" fill="' + c + '"/>'
+      + '<rect x="24" y="48" width="56" height="6" rx="3" fill="' + a + '"/>'
+      + '<rect x="38" y="66" width="30" height="20" rx="3" fill="' + a + '" transform="rotate(-6 53 76)"/>'
+      + '<path d="M39 68 L53 78 L67 67" fill="none" stroke="' + c + '" stroke-width="3"/>'
+      + face(44, 60, 58, sil ? eye : "#ffffff", false);
+  }else if(key === "wenck"){
+    s = '<path d="M30 34 L46 34 L46 26 L62 26 L62 18 L78 18 L78 34 Z" fill="' + a + '"/>'
+      + '<path d="M34 90 L40 76 M58 90 L54 76" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<circle cx="48" cy="58" r="23" fill="' + c + '"/>'
+      + '<path d="M66 62 L82 74" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/>'
+      + '<rect x="70" y="80" width="26" height="17" rx="3" fill="' + a + '" transform="rotate(24 83 88)"/>'
+      + '<circle cx="76" cy="72" r="2.6" fill="' + c + '"/><circle cx="84" cy="78" r="2.6" fill="' + c + '"/>'
+      + face(40, 56, 56, sil ? eye : "#ffffff", true);
+  }else{ /* vt */
+    s = '<path d="M22 44 L6 20 M78 44 L94 20" stroke="' + c + '" stroke-width="7" stroke-linecap="round"/>'
+      + '<circle cx="6" cy="18" r="7" fill="' + a + '"/><circle cx="94" cy="18" r="7" fill="' + a + '"/>'
+      + '<rect x="16" y="34" width="68" height="48" rx="12" fill="' + c + '"/>'
+      + '<path d="M16 50 L84 50 M16 68 L84 68" stroke="' + a + '" stroke-width="6"/>'
+      + '<path d="M28 92 L30 82 M72 92 L70 82" stroke="' + c + '" stroke-width="10" stroke-linecap="round"/>'
+      + face(40, 60, 58, sil ? eye : "#ffffff", true);
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">' + s + '</svg>';
+}
+
+/* 図鑑の解説 心電図のまとめを取り込んで図鑑内で完結させる
+   定義と見分け方と注意を分けて載せる */
+var DEX_INFO = {
+  pvc:   {def:["心室から早く出る拍","P波を伴わない"],
+          diff:["心房期外収縮は早いP波がある","QRS幅が狭ければ上室由来を考える"],
+          caution:["連発するときは要注意","1拍だけでも形を確認する"]},
+  pac:   {def:["心房から早く出る拍","早いP波が合図になる"],
+          diff:["心室期外収縮はQRS幅が広い","前の拍より早いP波を探す"],
+          caution:["P波が前のT波に重なることがある","T波の形が変わっていないか比べる"]},
+  normal:{def:["P波とQRSが1対1で続く","間隔も規則正しい"],
+          diff:["PQ時間は3から5マス","RR間隔のばらつきを見る"],
+          caution:["心拍数で呼び方が変わる","60から100/分が目安"]},
+  tachy: {def:["洞結節からの拍が速い","心拍数は100/分を超える"],
+          diff:["P波がQRSの前に見える","QRS幅は狭いことが多い"],
+          caution:["速くなる原因を探すことが大切","発熱や脱水でも速くなる"]},
+  brady: {def:["洞結節からの拍が遅い","心拍数は60/分を下回る"],
+          diff:["P波とQRSは1対1で続く","脱落する拍はない"],
+          caution:["眠っているときは遅くなりやすい","めまいがあるときは要注意"]},
+  af:    {def:["心房が細かく震える","RR間隔がばらつく"],
+          diff:["明らかなP波がない","QRS幅は狭いことが多い"],
+          caution:["脈の速さも一緒に見る","速い拍が続くときは要注意"]},
+  avb1:  {def:["P波からQRSまでが長い","拍は毎回伝わる"],
+          diff:["PQ時間は5マスを超える","脱落するQRSはない"],
+          caution:["PQ時間を毎拍測る","延び方に変化がないか見る"]},
+  wenck: {def:["PQ時間が延びていく","やがてQRSが1拍落ちる"],
+          diff:["PP間隔はほぼ一定","脱落のあとはPQ時間が戻る"],
+          caution:["P波だけの場所を探す","洞停止と見分ける"]},
+  vt:    {def:["心室からの幅広QRSが続く","速く規則正しい"],
+          diff:["QRS幅は3マス以上","P波との関係が崩れる"],
+          caution:["緊急性が高い所見","幅広で速い拍はまず疑う"]}
+};
+/* 段階練習 近い所見をまとめる */
+var STAGES = [
+  {no:1, title:"間隔を読む", keys:["normal","tachy","brady"],
+   sub:"正常と頻脈と徐脈を見分ける"},
+  {no:2, title:"早い拍と震えを読む", keys:["pvc","pac","af"],
+   sub:"期外収縮と心房細動を見分ける"},
+  {no:3, title:"伝わり方を読む", keys:["avb1","wenck","vt"],
+   sub:"房室ブロックと心室頻拍を見分ける"}
+];
+/* 所見ごとの成績 この画面を開いている間残る */
+var STATS = {};
+CHAR_ORDER.forEach(function(k){ STATS[k] = {tries:0, ok:0}; });
+function recordStat(key, ok){
+  STATS[key].tries++;
+  if(ok) STATS[key].ok++;
+}
+function statRate(key){
+  var st = STATS[key];
+  return st.tries ? Math.round(st.ok / st.tries * 100) : null;
+}
+function weakKeys(){
+  return CHAR_ORDER.filter(function(k){ return STATS[k].tries > 0; })
+    .sort(function(a,b){
+      var ra = STATS[a].ok / STATS[a].tries, rb = STATS[b].ok / STATS[b].tries;
+      if(ra !== rb) return ra - rb;
+      return STATS[b].tries - STATS[a].tries;
+    })
+    .filter(function(k){ return STATS[k].ok < STATS[k].tries; })
+    .slice(0,3);
+}
+
+/* おはぎマン 柴犬の頭におはぎ 表情は大げさに */
+function ohagiSVG(mood){
+  var eyes, mouth, extra = "";
+  if(mood === "joy"){
+    eyes = '<path d="M28 52 Q36 42 44 52 M62 52 Q70 42 78 52" fill="none" stroke="#2a2220" stroke-width="4.5" stroke-linecap="round"/>';
+    mouth = '<ellipse cx="53" cy="74" rx="11" ry="9" fill="#7a2d1d"/><ellipse cx="53" cy="78" rx="7" ry="4.5" fill="#e87a8a"/>';
+    extra = '<circle cx="8" cy="66" r="9" fill="#d98a3d"/><circle cx="98" cy="66" r="9" fill="#d98a3d"/>'
+          + '<path d="M10 22 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#f5b921"/>'
+          + '<path d="M94 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#f5b921"/>';
+  }else if(mood === "alert"){
+    eyes = '<circle cx="36" cy="50" r="8" fill="#ffffff"/><circle cx="70" cy="50" r="8" fill="#ffffff"/>'
+         + '<circle cx="38" cy="51" r="3.6" fill="#2a2220"/><circle cx="72" cy="51" r="3.6" fill="#2a2220"/>';
+    mouth = '<circle cx="53" cy="74" r="6" fill="#7a2d1d"/>';
+    extra = '<path d="M14 34 Q8 46 14 50 Q20 46 14 34" fill="#5aa7d6"/>'
+          + '<path d="M94 30 Q88 42 94 46 Q100 42 94 30" fill="#5aa7d6"/>';
+  }else if(mood === "shock"){
+    eyes = '<path d="M29 44 L43 58 M43 44 L29 58 M63 44 L77 58 M77 44 L63 58" stroke="#2a2220" stroke-width="4.5" stroke-linecap="round"/>';
+    mouth = '<path d="M42 76 Q47 70 53 76 Q59 82 65 76" fill="none" stroke="#2a2220" stroke-width="4" stroke-linecap="round"/>';
+    extra = '<path d="M12 30 Q6 42 12 46 Q18 42 12 30" fill="#5aa7d6"/>';
+  }else if(mood === "think"){
+    eyes = '<circle cx="36" cy="50" r="4" fill="#2a2220"/>'
+         + '<path d="M62 50 Q70 45 78 50" fill="none" stroke="#2a2220" stroke-width="4" stroke-linecap="round"/>';
+    mouth = '<path d="M46 75 L60 75" stroke="#2a2220" stroke-width="4" stroke-linecap="round"/>';
+    extra = '<circle cx="72" cy="80" r="10" fill="#d98a3d"/><circle cx="72" cy="80" r="5" fill="#f7e8d2"/>';
+  }else{ /* watch */
+    eyes = '<circle cx="36" cy="50" r="4.6" fill="#2a2220"/><circle cx="70" cy="50" r="4.6" fill="#2a2220"/>';
+    mouth = '<path d="M44 72 Q53 80 62 72" fill="none" stroke="#2a2220" stroke-width="4" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 106 100" aria-hidden="true">'
+    + extra
+    + '<polygon points="24,38 14,6 46,22" fill="#d98a3d"/><polygon points="82,38 92,6 60,22" fill="#d98a3d"/>'
+    + '<polygon points="26,32 21,15 40,24" fill="#8a4b23"/><polygon points="80,32 85,15 66,24" fill="#8a4b23"/>'
+    + '<ellipse cx="53" cy="56" rx="38" ry="36" fill="#d98a3d"/>'
+    + '<ellipse cx="53" cy="72" rx="24" ry="18" fill="#f7e8d2"/>'
+    + '<ellipse cx="53" cy="64" rx="7" ry="5" fill="#2a2220"/>'
+    + eyes + mouth
+    + '<g transform="rotate(-10 53 18)"><ellipse cx="53" cy="18" rx="19" ry="12" fill="#6b4226"/>'
+    + '<circle cx="44" cy="15" r="2.4" fill="#f7e8d2"/><circle cx="55" cy="12" r="2.4" fill="#f7e8d2"/>'
+    + '<circle cx="63" cy="18" r="2.4" fill="#f7e8d2"/><circle cx="50" cy="21" r="2" fill="#f7e8d2"/></g>'
+    + '</svg>';
+}
+var moodNow = "";
+function setMood(mood){
+  if(moodNow === mood) return;
+  moodNow = mood;
+  els.ohagi.className = "ohagi mood-" + mood;
+  els.ohagi.innerHTML = ohagiSVG(mood);
+}
+
+/* 図鑑 セッション中だけ保持する */
+var collection = {};
+function collectionCount(){
+  return CHAR_ORDER.filter(function(k){ return collection[k]; }).length;
+}
+function renderDex(justKey){
+  var count = collectionCount() + " / " + CHAR_ORDER.length;
+  els.dexCount.textContent = count;
+  if(els.homeDexCount) els.homeDexCount.textContent = count;
+  els.dexGrid.innerHTML = "";
+  CHAR_ORDER.forEach(function(k){
+    var ch = CHARACTERS[k], got = !!collection[k];
+    var rate = statRate(k);
+    var d = document.createElement("button");
+    d.type = "button";
+    d.className = "dex-slot" + (got ? "" : " locked") + (k === justKey ? " just" : "");
+    d.setAttribute("aria-label", got ? ch.name + " " + FINDINGS[k].name + "の解説を開く" : "まだ仲間入りしていないキャラ");
+    d.innerHTML = charSVG(k, !got)
+      + '<div class="d-name">' + (got ? ch.name : "？？？") + '</div>'
+      + (got ? '<div class="d-finding">' + phrases(FINDINGS[k].name) + '</div>'
+             + '<div class="d-en">' + FINDINGS[k].en + '</div>' : "")
+      + '<div class="d-trait">' + (got ? ch.trait : "正解で仲間入り") + '</div>'
+      + (rate !== null ? '<div class="d-rate">正解率 ' + rate + '%</div>' : "");
+    d.addEventListener("click", function(){ openDexDetail(k); });
+    els.dexGrid.appendChild(d);
+  });
+}
+function whyItems(lines){
+  return lines.map(function(line){ return "<li>" + line + "</li>"; }).join("");
+}
+function openDexDetail(key){
+  var ch = CHARACTERS[key], f = FINDINGS[key], info = DEX_INFO[key];
+  var got = !!collection[key];
+  var rate = statRate(key);
+  var head = '<div class="dd-head">'
+    + '<div class="dd-char">' + charSVG(key, !got) + "</div>"
+    + '<div class="dd-title">'
+    + '<span class="dd-char-name' + (got ? "" : " locked") + '">' + (got ? ch.name : "？？？") + "</span>"
+    + "<h3>" + (got ? phrases(f.name) : "まだ仲間入りしていない") + "</h3>"
+    + (got ? '<p class="dd-en">' + f.en + "</p>" : "")
+    + "<p>" + (got ? phrases(ch.trait) : phrases("正解すると解説が開く")) + "</p>"
+    + (rate !== null ? "<p>正解率 " + rate + "%　" + STATS[key].ok + " / " + STATS[key].tries + "回</p>" : "")
+    + "</div></div>";
+  if(!got){
+    els.dexDetail.innerHTML = head
+      + '<div class="dd-actions"><button class="btn btn-next" id="ddDrillBtn" type="button">この所見を特訓する</button></div>';
+  }else{
+    els.dexDetail.innerHTML = head
+      + '<div class="strip-card dd-strip">'
+      + '<div class="strip-meta" aria-hidden="true"><span>II誘導</span>'
+      + '<span class="conds"><span>25mm/秒</span><span>10mm/mV</span></span></div>'
+      + '<div class="strip-wrap"><canvas id="dexStrip" role="img" aria-label="'
+      + f.name + 'の波形見本"></canvas></div></div>'
+      + '<div class="dd-sec"><div class="fb-head">定義</div><ul class="why-list">'
+      + whyItems(info.def) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">根拠</div><ul class="why-list">'
+      + whyItems(f.why) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">見分け方</div><ul class="why-list">'
+      + whyItems(info.diff) + "</ul></div>"
+      + '<div class="dd-sec"><div class="fb-head">注意</div><ul class="why-list">'
+      + whyItems(info.caution) + "</ul></div>"
+      + '<div class="dd-actions">'
+      + '<button class="btn btn-next" id="ddDrillBtn" type="button">この所見を特訓する</button>'
+      + '<button class="btn btn-sub" id="ddTrainBtn" type="button">段階練習と特訓へ</button>'
+      + "</div>";
+  }
+  goView("dexDetail");
+  document.getElementById("ddDrillBtn").addEventListener("click", function(){
+    startDrill([key], 5);
+  });
+  var trainBtn = document.getElementById("ddTrainBtn");
+  if(trainBtn) trainBtn.addEventListener("click", function(){ goView("train"); });
+  if(got){
+    var built = f.build();
+    var beats = [N(-2.3), N(-1.5), N(-0.7), N(0.1)].concat(built.beats);
+    var endT = built.hl.t1 + 0.8;
+    if(endT - VISIBLE_SEC > built.hl.t0) endT = built.hl.t0 + VISIBLE_SEC - 0.3;
+    drawOn(document.getElementById("dexStrip"), beats, endT, built.hl);
+  }
+}
+function unlockChar(key){
+  var isNew = !collection[key];
+  collection[key] = true;
+  renderDex(isNew ? key : null);
+  return isNew;
+}
+function setupActor(key){
+  var ch = CHARACTERS[key];
+  els.actor.className = "actor";
+  els.actor.setAttribute("data-anim", ch.anim);
+  els.actor.innerHTML = charSVG(key, true) + '<span class="actor-name">？？？</span>';
+}
+function revealActor(key){
+  els.actor.className = "actor active revealed";
+  els.actor.innerHTML = charSVG(key, false)
+    + '<span class="actor-name">' + CHARACTERS[key].name + '</span>';
+}
+/* 文節で改行できるよう 空白区切りを phrase 単位にする */
+function phrases(text){
+  return text.split(" ").filter(Boolean).map(function(w){
+    return '<span class="ph">' + w + '</span>';
+  }).join("");
+}
+function abbrForName(name){
+  for(var k in FINDINGS){ if(FINDINGS[k].name === name) return FINDINGS[k].abbr; }
+  return "";
+}
+function setVerdict(label, name, good, key){
+  els.verdictLabel.textContent = label;
+  els.verdictLabel.className = "verdict-label " + (good ? "good" : "bad");
+  var en = key && FINDINGS[key] ? FINDINGS[key].en : "";
+  els.verdict.innerHTML = phrases(name)
+    + (en ? '<span class="verdict-en">' + en + "</span>" : "");
+}
+function renderWhy(key){
+  els.why.innerHTML = FINDINGS[key].why.map(function(line){
+    return "<li>" + line + "</li>";
+  }).join("");
+}
+function renderPoints(cells){
+  els.points.innerHTML = cells.map(function(c){
+    return '<div class="point-cell"><div class="pk">' + c.k + '</div>'
+      + '<div class="pv' + (c.cls ? " " + c.cls : "") + '">' + c.v + "</div></div>";
+  }).join("");
+}
+/* 仲間入りはご褒美として 判読力とは別の場所に出す */
+function renderJoin(key, state){
+  var ch = CHARACTERS[key];
+  var main, sub;
+  if(state === "new"){ main = ch.name + "が図鑑に仲間入り！"; sub = ch.trait; }
+  else if(state === "again"){ main = ch.name + "は大喜び！"; sub = "図鑑に仲間入り済み"; }
+  else { main = ch.name + "はまだ図鑑に入らない"; sub = "正解すると仲間入り"; }
+  els.joinBanner.className = "fb-join " + state;
+  els.joinBanner.innerHTML = '<div class="join-char">' + charSVG(key, state === "notyet") + "</div>"
+    + '<div class="join-text"><div class="join-main">' + phrases(main) + "</div>"
+    + '<div class="join-sub">' + phrases(sub) + "</div>"
+    + (state === "notyet" ? "" : '<button class="join-dex-btn" id="joinDexBtn" type="button">図鑑で解説を見る</button>')
+    + "</div>";
+  var joinBtn = document.getElementById("joinDexBtn");
+  if(joinBtn) joinBtn.addEventListener("click", function(){
+    openDexDetail(key);
+  });
+}
+
+/* ---------- 状態 ---------- */
+var els = {};
+["score","drainTag","combo","comboStat","round","soundBtn","ohagi","actor","dexCount","dexGrid","verdictLabel","joinBanner","finalDex",
+ "viewHome","viewGame","viewDex","viewDexDetail","viewTrain","viewResult","viewRecord","homeOhagi","titleChars","homeDexCount","homeRate","homeTries","recordDex",
+ "modeNormal","modeTrain","modeDex","modeRecord","gameHomeBtn","dexHomeBtn","dexDetailBackBtn","trainHomeBtn","recordHomeBtn","resultBackBtn","dexDetail","resultOhagi","resultStatus",
+ "stageList","weakNames","weakBtn","drillGrid","statList","resultDexBtn","resultHomeBtn",
+ "strip","stripCard","status","flowBtns","stopBtn","passBtn","choiceArea","multChip",
+ "choices","feedbackArea","verdict","why","points","nextBtn","result","resultTitle",
+ "finalScore","finalCorrect","finalCombo","reviewBox","reviewList","againBtn"]
+.forEach(function(id){ els[id]=document.getElementById(id); });
+
+els.drainTag.textContent = "−" + DRAIN_PER_SEC + "/秒";
+var G = null;
+function startGame(plan, mode){
+  G = {score:START_SCORE, combo:0, maxCombo:0, correct:0,
+       plan:plan, total:plan.length, mode:mode, roundIdx:0, review:[], over:false};
+  renderDex(null);
+  document.getElementById("controls").hidden = false;
+  goView("game");
+  startRound();
+}
+function startNormal(){ startGame(makePlan(), "normal"); }
+function repeatPlan(keys, total){
+  var plan = [];
+  while(plan.length < total) plan = plan.concat(shuffle(keys));
+  return plan.slice(0, total);
+}
+function startStage(stage){ startGame(repeatPlan(stage.keys, 6), "stage"); }
+function startDrill(keys, total){ startGame(repeatPlan(keys, total), "drill"); }
+function newGame(){
+  if(G && G.mode === "normal"){ startNormal(); return; }
+  if(G){ startGame(repeatPlan(G.plan.filter(function(k,i){ return G.plan.indexOf(k) === i; }), G.total), G.mode); return; }
+  startNormal();
+}
+
+/* ---------- 音 ---------- */
+var audioCtx = null, soundOn = true;
+function ensureAudio(){
+  if(!audioCtx){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function tone(freq, dur, delay, gain){
+  if(!soundOn || !audioCtx) return;
+  var t0 = audioCtx.currentTime + (delay||0);
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(gain||0.05, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t0); o.stop(t0+dur+0.02);
+}
+els.soundBtn.addEventListener("click", function(){
+  soundOn = !soundOn;
+  els.soundBtn.textContent = soundOn ? "音 ON" : "音 OFF";
+  els.soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if(soundOn) ensureAudio();
+});
+
+/* ---------- ラウンド進行 ---------- */
+var R = null;   /* 現在のラウンド */
+function startRound(){
+  var key = G.plan[G.roundIdx];
+  var f = FINDINGS[key];
+  var built = f.build();
+  /* 開始直後から正常拍が流れて見えるよう 画面の左側分を先に埋める */
+  var leadIn = [N(-2.3), N(-1.5), N(-0.7), N(0.1)];
+  built.beats = leadIn.concat(built.beats);
+  R = {key:key, finding:f, beats:built.beats, normal:!!built.normal,
+       eventStart:built.eventStart, detect:built.detect, deadline:built.deadline,
+       hl:built.hl, state:"flow", startAt:performance.now(), pausedTotal:0,
+       pauseStart:null, frozenEnd:null, mult:1, lastT:0, beepIdx:0, drainAcc:0,
+       qrsTimes:built.beats.filter(function(b){return b.qrs!==null&&b.qrs!==undefined&&b.qrs>0;})
+                           .map(function(b){return {t:b.qrs+0.04, wide:(b.kind==="pvc"||b.kind==="vt")};})};
+  els.round.textContent = (G.roundIdx+1) + " / " + G.total;
+  els.flowBtns.hidden = false;
+  els.choiceArea.hidden = true;
+  els.feedbackArea.hidden = true;
+  els.passBtn.disabled = true;
+  els.passBtn.textContent = "見送る";
+  setupActor(key);
+  setMood("watch");
+  if(G.roundIdx === 0) setStatus("異常な拍が出たら 波形をタップ！", "待つほど判読力が減る");
+  else if(G.mode === "normal" && G.roundIdx === 1) setStatus("正常なら 見送るで通過", "異常な拍を 見送ると 大きく減る");
+  else setStatus("じーっと見てるよ", "異常な拍が出たら キャラが現れる");
+  setDraining(false);
+  updateHud();
+}
+function setStatus(main, sub){
+  els.status.innerHTML = main ? phrases(main) : "";
+  if(sub){
+    var el=document.createElement("span"); el.className="sub"; el.innerHTML=phrases(sub);
+    els.status.appendChild(el);
+  }
+}
+function roundTime(now){
+  var paused = R.pausedTotal + (R.pauseStart ? now - R.pauseStart : 0);
+  return (now - R.startAt - paused) / 1000;
+}
+function updateHud(){
+  els.score.textContent = G.score.toLocaleString("ja-JP");
+  els.combo.textContent = G.combo;
+}
+var drainingNow = false;
+function setDraining(on){
+  if(drainingNow === on) return;
+  drainingNow = on;
+  els.drainTag.classList.toggle("on", on);
+  els.score.classList.toggle("draining", on);
+}
+
+/* ---------- 描画 ---------- */
+function fitCanvas(canvas){
+  var r = canvas.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  return {w:r.width, h:r.height, dpr:dpr};
+}
+function draw(endT, showHl){
+  drawOn(els.strip, R.beats, endT, showHl ? R.hl : null);
+}
+function drawOn(canvas, beats, endT, hl){
+  var rect = canvas.getBoundingClientRect();
+  if(rect.width < 10 || rect.height < 10) return;
+  var ctx = canvas.getContext("2d");
+  var size = fitCanvas(canvas);
+  var w=size.w, h=size.h;
+  ctx.setTransform(size.dpr,0,0,size.dpr,0,0);
+  var pxPerSec = w / VISIBLE_SEC;
+  var pxPerMm = pxPerSec / 25;
+  var baseY = h * 0.62;
+  function X(t){ return w - (endT - t) * pxPerSec; }
+  function Y(mm){ return baseY - mm * pxPerMm; }
+
+  ctx.fillStyle = "#121215";
+  ctx.fillRect(0,0,w,h);
+
+  /* 記録紙の方眼 小マス1mm 大マス5mm 紙と一緒に流れる */
+  var tStart = endT - VISIBLE_SEC;
+  var firstMm = Math.ceil(tStart * 25);
+  for(var m=firstMm; m<=endT*25; m++){
+    var x = X(m/25);
+    ctx.strokeStyle = (m % 5 === 0) ? "rgba(255,120,100,.30)" : "rgba(255,120,100,.13)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke();
+  }
+  var baseMm = Math.round(baseY / pxPerMm);
+  for(var yy=0; yy<=h/pxPerMm; yy++){
+    var y = yy * pxPerMm;
+    var fromBase = Math.abs(yy - baseMm);
+    ctx.strokeStyle = (fromBase % 5 === 0) ? "rgba(255,120,100,.30)" : "rgba(255,120,100,.13)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
+  }
+
+  /* 根拠の強調帯 */
+  if(hl){
+    var hx0 = X(hl.t0), hx1 = X(hl.t1);
+    ctx.fillStyle = "rgba(255,90,71,.15)";
+    ctx.fillRect(hx0, 0, hx1-hx0, h);
+    ctx.font = "700 13px 'Noto Sans JP','Hiragino Sans',sans-serif";
+    var label = hl.label;
+    var tw = ctx.measureText(label).width;
+    var lx = Math.min(Math.max((hx0+hx1)/2 - tw/2, 10), w - tw - 10);
+    /* 注釈の後ろに暗い下地を敷いて 方眼や波形と重なっても読めるようにする */
+    ctx.fillStyle = "rgba(8,8,10,.88)";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(lx-7, 9, tw+14, 25, 7);
+    else ctx.rect(lx-7, 9, tw+14, 25);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,122,102,.55)"; ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#ff8a76";
+    ctx.fillText(label, lx, 27);
+    ctx.strokeStyle = "#ff7a66"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(hx0, 50); ctx.lineTo(hx0, 42); ctx.lineTo(hx1, 42); ctx.lineTo(hx1, 50);
+    ctx.stroke();
+  }
+
+  /* 波形 */
+  ctx.strokeStyle = "#f7f3ee";
+  ctx.lineWidth = Math.max(2.2, pxPerMm * 0.55);
+  ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();
+  var steps = Math.ceil(w / 1.5);
+  for(var i=0;i<=steps;i++){
+    var t = tStart + (i/steps) * VISIBLE_SEC;
+    var px = (i/steps) * w;
+    var py = Y(voltageAt(beats, t));
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+}
+
+/* ---------- メインループ ---------- */
+var rafId = null;
+function loop(now){
+  rafId = requestAnimationFrame(loop);
+  if(!R || !G || G.over || els.viewGame.hidden) return;
+  if(R.state !== "flow"){
+    if(R.frozenEnd !== null) draw(R.frozenEnd, R.state === "feedback");
+    return;
+  }
+  var t = roundTime(now);
+  var dt = Math.min(0.1, Math.max(0, t - R.lastT));
+  R.lastT = t;
+
+  /* 判読力は判断を待つほど減る 正常拍は見送れるようになってから */
+  var drainStart = R.normal ? OBSERVE_UNTIL : R.detect;
+  var draining = t >= drainStart && G.score > 0;
+  if(draining){
+    R.drainAcc += DRAIN_PER_SEC * dt;
+    var whole = Math.floor(R.drainAcc);
+    if(whole > 0){
+      R.drainAcc -= whole;
+      G.score = Math.max(0, G.score - whole);
+    }
+  }
+  setDraining(draining);
+  if(t >= (R.normal ? OBSERVE_UNTIL : R.eventStart)) els.actor.classList.add("active");
+  if(draining) setMood("alert");
+
+  /* QRSのビープ音 */
+  while(R.beepIdx < R.qrsTimes.length && R.qrsTimes[R.beepIdx].t <= t){
+    tone(R.qrsTimes[R.beepIdx].wide ? 620 : 880, 0.07, 0, 0.035);
+    R.beepIdx++;
+  }
+
+  if(t >= OBSERVE_UNTIL && els.passBtn.disabled) els.passBtn.disabled = false;
+
+  draw(t, false);
+  updateHud();
+
+  if(R.normal && t >= R.deadline){ passNormal(true); return; }
+  if(!R.normal && t >= R.deadline){ missRound(t); return; }
+}
+document.addEventListener("visibilitychange", function(){
+  if(!R || R.state !== "flow") return;
+  if(document.hidden){ R.pauseStart = performance.now(); }
+  else if(R.pauseStart){ R.pausedTotal += performance.now() - R.pauseStart; R.pauseStart = null; }
+});
+window.addEventListener("resize", function(){
+  if(R && R.state !== "flow" && R.frozenEnd !== null) draw(R.frozenEnd, R.state === "feedback");
+});
+
+/* ---------- 判断 ---------- */
+function flash(cls){
+  els.stripCard.classList.remove("flash-good","flash-bad","shake");
+  void els.stripCard.offsetWidth;
+  els.stripCard.classList.add(cls);
+}
+function catchWave(){
+  if(!R || !G || R.state !== "flow" || G.over) return;
+  ensureAudio();
+  setDraining(false);
+  var t = roundTime(performance.now());
+  if(R.normal || t < R.eventStart){
+    /* 誤って止めた */
+    var lost = Math.min(FALSE_ALARM_PENALTY, G.score);
+    G.score -= lost;
+    flash("shake"); tone(196, 0.18, 0, 0.06); setMood("shock");
+    setStatus("まだ異常な拍は 出ていない", "判読力 -" + lost);
+    R.pauseStart = performance.now();
+    R.state = "falsealarm";
+    R.frozenEnd = t;
+    draw(t, false);
+    updateHud();
+    setTimeout(function(){
+      if(!R || R.state !== "falsealarm") return;
+      R.pausedTotal += performance.now() - R.pauseStart;
+      R.pauseStart = null;
+      R.state = "flow";
+      setMood("watch");
+      R.lastT = roundTime(performance.now());
+    }, 700);
+    return;
+  }
+  /* 捕まえた */
+  R.state = "choice";
+  var lag = t - R.detect;
+  R.mult = lag <= 1.8 ? 2 : lag <= 3.5 ? 1 : 0.5;
+  R.frozenEnd = t + 0.5;
+  draw(R.frozenEnd, false);
+  tone(1175, 0.09, 0, 0.05);
+  els.flowBtns.hidden = true;
+  els.choiceArea.hidden = false;
+  setMood("think");
+  els.actor.classList.add("active");
+  els.multChip.textContent = R.mult === 2 ? "即断ボーナス 2倍" : R.mult === 1 ? "倍率 1倍" : "遅め 0.5倍";
+  els.multChip.className = "chip" + (R.mult === 2 ? "" : " calm");
+  setStatus(R.mult === 2 ? "即断で止めた！" : "波形を止めた",
+            R.mult === 2 ? "正解なら 判読力2倍" : "根拠を見て選んで");
+  els.choices.innerHTML = "";
+  shuffle(R.finding.choices).forEach(function(name, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice";
+    var k = document.createElement("span"); k.className="key"; k.textContent = (i+1);
+    b.appendChild(k); var nm=document.createElement("span"); nm.innerHTML=phrases(name); b.appendChild(nm);
+    var abbr = abbrForName(name);
+    if(abbr){ var ab=document.createElement("span"); ab.className="abbr"; ab.textContent=abbr; b.appendChild(ab); }
+    b.addEventListener("click", function(){ answer(name); });
+    els.choices.appendChild(b);
+  });
+}
+function answer(name){
+  if(!R || R.state !== "choice") return;
+  ensureAudio();
+  var ok = name === R.finding.name;
+  recordStat(R.key, ok);
+  R.state = "feedback";
+  setDraining(false);
+  /* 根拠が見える位置まで窓を寄せる */
+  R.frozenEnd = Math.max(R.frozenEnd, R.hl.t1 + 0.8);
+  if(R.frozenEnd - VISIBLE_SEC > R.hl.t0) R.frozenEnd = R.hl.t0 + VISIBLE_SEC - 0.3;
+  draw(R.frozenEnd, true);
+  els.choiceArea.hidden = true;
+  els.feedbackArea.hidden = false;
+  revealActor(R.key);
+  renderWhy(R.key);
+  setStatus("", "");
+  if(ok){
+    G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.correct++;
+    var pts = Math.round((100 + (G.combo-1)*10) * R.mult);
+    G.score += pts;
+    setVerdict("Correct!", R.finding.name, true, R.key);
+    var isNew = unlockChar(R.key);
+    var cells = [{k:"判読力", v:"+" + pts, cls:"plus"}];
+    if(R.mult === 2) cells.push({k:"即断ボーナス", v:"2倍"});
+    else if(R.mult === 0.5) cells.push({k:"遅め", v:"0.5倍"});
+    cells.push({k:"コンボ", v:String(G.combo)});
+    renderPoints(cells);
+    renderJoin(R.key, isNew ? "new" : "again");
+    setMood("joy");
+    setStatus("やったね！", "");
+    if(isNew){ tone(1046,0.12,0.18,0.06); tone(1568,0.2,0.3,0.06); }
+    flash("flash-good");
+    tone(880,0.1,0,0.06); tone(1318,0.16,0.09,0.06);
+    els.comboStat.classList.remove("combo-pop"); void els.comboStat.offsetWidth;
+    els.comboStat.classList.add("combo-pop");
+  }else{
+    G.combo = 0;
+    var lost = Math.min(WRONG_PENALTY, G.score);
+    G.score -= lost;
+    G.review.push(R.key);
+    setVerdict("Wrong!", "正解は " + R.finding.name, false, R.key);
+    renderPoints([{k:"判読力", v:"-" + lost, cls:"minus"}, {k:"コンボ", v:"消滅"}]);
+    renderJoin(R.key, "notyet");
+    setMood("shock");
+    setStatus("あちゃー", "シルエットを覚えよう");
+    flash("flash-bad"); tone(220,0.22,0,0.07);
+  }
+  els.nextBtn.textContent = (G.roundIdx+1 >= G.total) ? "結果を見る" : "次の拍へ";
+  updateHud();
+}
+function passNormal(auto){
+  if(!R || R.state !== "flow") return;
+  recordStat(R.key, true);
+  R.state = "feedback";
+  setDraining(false);
+  R.frozenEnd = Math.max(roundTime(performance.now()), R.hl.t1 + 0.8);
+  draw(R.frozenEnd, true);
+  els.flowBtns.hidden = true;
+  els.feedbackArea.hidden = false;
+  revealActor(R.key);
+  renderWhy(R.key);
+  setStatus("", "");
+  G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.correct++;
+  var pts = 60 + (G.combo-1)*5;
+  G.score += pts;
+  setVerdict("Good call!", R.finding.name, true, R.key);
+  var isNewP = unlockChar(R.key);
+  renderPoints([{k:"判読力", v:"+" + pts, cls:"plus"}, {k:"コンボ", v:String(G.combo)}]);
+  renderJoin(R.key, isNewP ? "new" : "again");
+  setMood("joy");
+  setStatus("見送り上手！", "");
+  flash("flash-good"); tone(880,0.1,0,0.06); tone(1318,0.16,0.09,0.06);
+  if(isNewP){ tone(1046,0.12,0.18,0.06); tone(1568,0.2,0.3,0.06); }
+  els.nextBtn.textContent = (G.roundIdx+1 >= G.total) ? "結果を見る" : "次の拍へ";
+  updateHud();
+}
+function missRound(t){
+  if(!R || R.state !== "flow") return;
+  recordStat(R.key, false);
+  R.state = "feedback";
+  setDraining(false);
+  R.frozenEnd = R.hl.t1 + 0.8;
+  if(R.frozenEnd - VISIBLE_SEC > R.hl.t0) R.frozenEnd = R.hl.t0 + VISIBLE_SEC - 0.3;
+  draw(R.frozenEnd, true);
+  els.flowBtns.hidden = true;
+  els.feedbackArea.hidden = false;
+  revealActor(R.key);
+  renderWhy(R.key);
+  setStatus("", "");
+  G.combo = 0;
+  var lost = Math.min(MISS_PENALTY, G.score);
+  G.score -= lost;
+  G.review.push(R.key);
+  setVerdict("Missed!", "正解は " + R.finding.name, false, R.key);
+  renderPoints([{k:"判読力", v:"-" + lost, cls:"minus"}, {k:"コンボ", v:"消滅"}]);
+  renderJoin(R.key, "notyet");
+  setMood("shock");
+  setStatus("見逃しちゃった", "シルエットを覚えよう");
+  flash("flash-bad"); tone(196,0.28,0,0.07);
+  els.nextBtn.textContent = (G.roundIdx+1 >= G.total) ? "結果を見る" : "次の拍へ";
+  updateHud();
+}
+els.stopBtn.addEventListener("click", catchWave);
+els.strip.addEventListener("pointerdown", function(e){ e.preventDefault(); catchWave(); });
+els.passBtn.addEventListener("click", function(){
+  if(!R || !G || R.state !== "flow" || G.over) return;
+  ensureAudio();
+  var t = roundTime(performance.now());
+  if(R.normal){ passNormal(false); }
+  else if(t >= R.detect){ missRound(t); }
+  else{
+    /* まだ判断材料がそろっていない */
+    setStatus("もう少し見てから 判断して", "");
+    setMood("think");
+    flash("shake");
+  }
+});
+els.nextBtn.addEventListener("click", function(){
+  ensureAudio();
+  if(G.roundIdx + 1 >= G.total){ showResult(); return; }
+  G.roundIdx++;
+  startRound();
+});
+els.againBtn.addEventListener("click", function(){ ensureAudio(); newGame(); });
+document.addEventListener("keydown", function(e){
+  if(!R || !G || G.over || els.viewGame.hidden) return;
+  if(e.code === "Space" && R.state === "flow"){ e.preventDefault(); catchWave(); }
+  else if(R.state === "choice" && ["1","2","3"].indexOf(e.key) >= 0){
+    var btns = els.choices.querySelectorAll(".choice");
+    var b = btns[Number(e.key)-1];
+    if(b) b.click();
+  }
+  else if(e.code === "Space" && R.state === "feedback"){ e.preventDefault(); els.nextBtn.click(); }
+});
+
+function showResult(){
+  G.over = true;
+  setDraining(false);
+  if(R) R.state = "done";
+  document.getElementById("controls").hidden = true;
+  els.resultTitle.textContent = G.total + "ラウンド終了";
+  els.finalScore.textContent = G.score.toLocaleString("ja-JP");
+  els.finalCorrect.textContent = G.correct + " / " + G.total;
+  els.finalCombo.textContent = G.maxCombo;
+  els.finalDex.textContent = collectionCount() + " / " + CHAR_ORDER.length;
+  els.resultOhagi.className = "ohagi mood-" + (G.correct >= 7 ? "joy" : "watch");
+  els.resultOhagi.innerHTML = ohagiSVG(G.correct >= 7 ? "joy" : "watch");
+  els.resultStatus.innerHTML = phrases(collectionCount() >= CHAR_ORDER.length ? "図鑑コンプリート！" : "図鑑はあと " + (CHAR_ORDER.length - collectionCount()) + " 体");
+  var seen = {};
+  var items = G.review.filter(function(k){ if(seen[k]) return false; seen[k]=true; return true; });
+  els.reviewBox.hidden = items.length === 0;
+  els.reviewList.innerHTML = "";
+  items.forEach(function(k){
+    var li = document.createElement("li");
+    var b = document.createElement("b"); b.className = "r-name"; b.innerHTML = phrases(FINDINGS[k].name);
+    li.appendChild(b);
+    var enEl = document.createElement("span"); enEl.className = "r-en"; enEl.textContent = FINDINGS[k].en;
+    li.appendChild(enEl);
+    FINDINGS[k].why.forEach(function(line){
+      var sp = document.createElement("span"); sp.className = "why-line"; sp.innerHTML = line;
+      li.appendChild(sp);
+    });
+    var drill = document.createElement("button");
+    drill.type = "button"; drill.className = "drill-link";
+    drill.textContent = "この所見を特訓する";
+    drill.addEventListener("click", function(){ ensureAudio(); startDrill([k], 5); });
+    li.appendChild(drill);
+    els.reviewList.appendChild(li);
+  });
+  if(items.length === 0){
+    els.reviewBox.hidden = false;
+    els.reviewList.innerHTML = "<li><b class='r-name'>全問正解</b><span class='why-line'>見直す所見なし</span></li>";
+  }
+  updateHud();
+  goView("result");
+}
+
+function goView(name){
+  els.viewHome.hidden = name !== "home";
+  els.viewGame.hidden = name !== "game";
+  els.viewDex.hidden = name !== "dex";
+  els.viewDexDetail.hidden = name !== "dexDetail";
+  els.viewTrain.hidden = name !== "train";
+  els.viewResult.hidden = name !== "result";
+  els.viewRecord.hidden = name !== "record";
+  if(name !== "game" && R && R.state === "flow") R.state = "done";
+  if(name === "home") renderTitle();
+  if(name === "dex") renderDex(null);
+  if(name === "train") renderTrain();
+  if(name === "record") renderRecord();
+  window.scrollTo(0, 0);
+}
+function renderTitle(){
+  renderDex(null);
+  els.titleChars.innerHTML = CHAR_ORDER.map(function(k, i){
+    return '<div class="t-char" style="animation-delay:' + (i * 0.07) + 's">' + charSVG(k, false) + "</div>";
+  }).join("");
+  Array.prototype.forEach.call(els.titleChars.querySelectorAll("svg"), function(svg, i){
+    svg.style.animationDelay = (i * 0.07) + "s";
+  });
+}
+function renderRecord(){
+  renderDex(null);
+  var tries = 0, ok = 0;
+  CHAR_ORDER.forEach(function(k){ tries += STATS[k].tries; ok += STATS[k].ok; });
+  els.homeRate.textContent = tries ? Math.round(ok / tries * 100) + "%" : "まだ記録なし";
+  els.homeTries.textContent = tries + "回";
+  els.recordDex.textContent = collectionCount() + " / " + CHAR_ORDER.length;
+  els.statList.innerHTML = "";
+  CHAR_ORDER.forEach(function(k){
+    var rate = statRate(k);
+    var row = document.createElement("div");
+    row.className = "stat-row";
+    var barCls = rate === null ? "" : rate < 60 ? "low" : rate < 85 ? "mid" : "";
+    row.innerHTML = '<div><div class="s-name">' + phrases(FINDINGS[k].name) + "</div>"
+      + '<div class="s-count">' + (STATS[k].tries ? STATS[k].ok + " / " + STATS[k].tries + "回" : "まだ答えていない") + "</div></div>"
+      + '<div class="stat-bar"><i class="' + barCls + '" style="width:' + (rate || 0) + '%"></i></div>'
+      + '<div class="stat-rate' + (rate === null ? " none" : "") + '">' + (rate === null ? "未記録" : rate + "%") + "</div>";
+    els.statList.appendChild(row);
+  });
+}
+function renderTrain(){
+  els.stageList.innerHTML = "";
+  STAGES.forEach(function(stage){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "stage-card";
+    b.innerHTML = '<span class="stage-no">段階<b>' + stage.no + "</b></span>"
+      + '<span class="m-main"><span class="m-title">' + phrases(stage.title) + "</span>"
+      + '<span class="m-sub">' + phrases(stage.sub) + "</span></span>"
+      + '<span class="m-arrow" aria-hidden="true">›</span>';
+    b.addEventListener("click", function(){ ensureAudio(); startStage(stage); });
+    els.stageList.appendChild(b);
+  });
+  var weak = weakKeys();
+  els.weakNames.innerHTML = weak.length
+    ? weak.map(function(k){
+        return '<span class="weak-chip">' + FINDINGS[k].name + " " + statRate(k) + "%</span>";
+      }).join("")
+    : '<span class="weak-chip none">まだ苦手の記録なし</span>';
+  els.weakBtn.disabled = weak.length === 0;
+  els.weakBtn.style.opacity = weak.length ? "1" : ".45";
+  els.drillGrid.innerHTML = "";
+  CHAR_ORDER.forEach(function(k){
+    var rate = statRate(k);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "drill-btn";
+    b.innerHTML = phrases(FINDINGS[k].name)
+      + "<small>" + CHARACTERS[k].name + (rate !== null ? "　正解率 " + rate + "%" : "　まだ記録なし") + "</small>";
+    b.addEventListener("click", function(){ ensureAudio(); startDrill([k], 5); });
+    els.drillGrid.appendChild(b);
+  });
+}
+els.modeNormal.addEventListener("click", function(){ ensureAudio(); startNormal(); });
+els.modeTrain.addEventListener("click", function(){ goView("train"); });
+els.modeDex.addEventListener("click", function(){ goView("dex"); });
+els.modeRecord.addEventListener("click", function(){ goView("record"); });
+els.gameHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.dexHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.dexDetailBackBtn.addEventListener("click", function(){ goView("dex"); });
+els.trainHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.recordHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.resultBackBtn.addEventListener("click", function(){ goView("home"); });
+els.resultDexBtn.addEventListener("click", function(){ goView("dex"); });
+els.resultHomeBtn.addEventListener("click", function(){ goView("home"); });
+els.weakBtn.addEventListener("click", function(){
+  var weak = weakKeys();
+  if(weak.length){ ensureAudio(); startDrill(weak, 6); }
+});
+els.homeOhagi.innerHTML = ohagiSVG("watch");
+renderDex(null);
+goView("home");
+rafId = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
